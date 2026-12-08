@@ -1,11 +1,10 @@
-{{ "<!-- partial/sidebar.html-->" | safeHTML }}
 {{ if or (eq .Section "post") (and (eq .Section "minecraft") (.Params.sidebar)) }}
 <aside class="w-25-l ph3-l mt4">
   {{ if eq .Section "post" }}
     <section class="mb4">
       <h3 class="f4">最新の10記事</h3>
       <ul class="list pl0">
-        {{ range first 10 (where .Site.RegularPages "Section" "post") }}
+        {{ range collections.First 10 (collections.Where site.RegularPages "Section" "post") }}
           <li class="mb2"><a href="{{ .RelPermalink }}" class="link db blue hover-dark-gray">{{ .Title }}</a></li>
         {{ end }}
       </ul>
@@ -14,7 +13,7 @@
     <section class="mb4">
       <h3 class="f4">カテゴリー</h3>
       <ul class="list pl0">
-        {{ range .Site.Taxonomies.categories }}
+        {{ range site.Taxonomies.categories }}
           <li class="mb2"><a href="{{ .Page.RelPermalink }}" class="link db blue hover-dark-gray">{{ .Page.Title }} ({{ .Count }})</a></li>
         {{ end }}
       </ul>
@@ -23,7 +22,7 @@
   {{ else if and (eq .Section "minecraft") (.Params.sidebar) }}
     <section class="mb4">
       <ul class="list pl0">
-        {{ range .Site.Menus.minecraft }}
+        {{ range site.Menus.minecraft }}
           <li class="mb2"><a href="{{ .URL }}" class="link db blue hover-dark-gray">{{ .Name }}</a></li>
         {{ end }}
       </ul>

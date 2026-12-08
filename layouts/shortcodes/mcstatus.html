@@ -1,8 +1,8 @@
 {{- $id := .Get "id" -}}
 <span class="mc-server-status" data-server-id="{{ $id }}">取得中...</span>
 
-{{- if not (.Page.Scratch.Get "mcstatus_script_loaded") -}}
-  {{- .Page.Scratch.Set "mcstatus_script_loaded" true -}}
+{{- if not (.Page.Store.Get "mcstatus_script_loaded") -}}
+  {{- .Page.Store.Set "mcstatus_script_loaded" true -}}
   <script>
   document.addEventListener("DOMContentLoaded", async () => {
     const elements = document.querySelectorAll(".mc-server-status");

@@ -2,7 +2,7 @@
 date = '2026-11-14T01:00:00+09:00'
 lastmod = '2026-11-14T01:00:00+09:00'
 draft = false
-title = 'Bob_2507'
+title = 'CoreCraft'
 categories = ["Minecraft"]
 tags = ["Minecraft","サーバ","Bedrock版"]
 toc = false

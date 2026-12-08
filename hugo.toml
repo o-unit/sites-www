@@ -1,6 +1,5 @@
 baseURL = 'https://www.o-unit.net/'
 defaultContentLanguage="ja"
-locale = 'ja'
 title = 'o-unit - ずっと建築中 -'
 [frontmatter]
   lastmod = [":git", "lastmod", ":fileModTime"]
@@ -22,7 +21,7 @@ weight = 20
 [[menu.main]]
 name = "自宅サーバ"
 url = "/homeserver/"
-weight = 20
+weight = 30
 [[menu.main]]
 name = "ブログ"
 url = "/post/"
@@ -34,7 +33,7 @@ weight = 40
   weight = 10
 [[menu.minecraft]]
 name = "アドオン入りワールド"
-url = "/minecraft/bob_2057/"
+url = "/minecraft/bob_2507/"
 weight = 20
 [[menu.minecraft]]
   name = "フラットクリエイティブ"

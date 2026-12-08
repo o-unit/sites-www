@@ -1,5 +1,4 @@
 {{ define "main" }}
-{{ "<!-- post/list.html-->" | safeHTML }}
 {{/*
   This template is the same as the default and is here to demonstrate that if you have a content directory called "post" you can create a layouts directory, just for that section.
    */}}
@@ -15,6 +14,6 @@
       {{ end }}
     </aside>
     {{/* former internal template */}}
-    {{ partial "pagination.html" . }}
+    {{ partials.Include "pagination.html" . }}
   </article>
 {{ end }}

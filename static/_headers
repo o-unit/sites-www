@@ -1,0 +1,18 @@
+# Cloudflare Pages Headers
+# static/ 内に置くことでビルド時に public/_headers として配置される
+# 参照: https://developers.cloudflare.com/pages/configuration/headers/
+
+# 全パスに適用するセキュリティヘッダー
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=()
+  # CSP: Google Fonts (CSS/フォント) と mcstatus shortcode のインライン script を許可
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+
+# フィンガープリント済みテーマアセットのみ1年キャッシュ
+# （HTMLや非フィンガープリントCSSを immutable にしないためパスを限定）
+/ananke/*
+  Cache-Control: public, max-age=31536000, immutable
