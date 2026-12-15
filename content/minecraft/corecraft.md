@@ -1,6 +1,6 @@
 +++
 date = '2026-11-14T01:00:00+09:00'
-lastmod = '2026-11-14T01:00:00+09:00'
+lastmod = '2026-12-16T02:05:00+09:00'
 draft = false
 title = 'CoreCraft'
 categories = ["Minecraft"]
@@ -33,10 +33,10 @@ Core Craftアドオンを導入した統合版用サーバです。
 - [Bedrock Dedicated Server](https://www.minecraft.net/ja-jp/download/server/bedrock)
   - 公式のサーバソフトウェア。
     少し重いが公式なので色々安心。
-- [Core Craft](https://www.curseforge.com/minecraft-bedrock/addons/core-craft) v1.2.9
+- [Core Craft](https://www.curseforge.com/minecraft-bedrock/addons/core-craft) v1.2.10
   - 『Minecraft』本来の魅力を損なうことなく、洗練されたゲームプレイ要素の追加、進行システムの改善、そして入念にバランス調整されたコンテンツの提供
   - MOB・アイテム・ブロック・建築物などを追加
   - バイオームの拡張＆エンドのバイオーム追加
   など色々追加されています。
 
-※バージョンは26/05/10時点の情報です。
+※バージョンは26/12/16時点の情報です。

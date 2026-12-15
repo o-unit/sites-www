@@ -1,6 +1,6 @@
 +++
 date = '2026-11-14T01:00:00+09:00'
-lastmod = '2026-11-14T01:00:00+09:00'
+lastmod = '2026-12-16T02:05:00+09:00'
 draft = false
 title = 'Bedrock Reimagined'
 categories = ["Minecraft"]
@@ -34,14 +34,14 @@ Bedrock Reimaginedをメインに、いくつかのアドオンを導入した�
 - [Bedrock Dedicated Server](https://www.minecraft.net/ja-jp/download/server/bedrock)
   - 公式のサーバソフトウェア。
     少し重いが公式なので色々安心。
-- [Bedrock Reimagined](https://www.curseforge.com/minecraft-bedrock/addons/bedrock-reimagined) v1.0.97
+- [Bedrock Reimagined](https://www.curseforge.com/minecraft-bedrock/addons/bedrock-reimagined) v1.1.0
   - 新しく再構築されたMinecraft Bedrock版を体験しよう。ボスを倒してエンディングを目指せ。魔法、新しい武器や道具、そして君のスキルを駆使してゲームをクリアしよう！
   - MOB・アイテム・ブロック・建築物などを追加
   - バイオームの拡張＆エンドのバイオーム追加
   など色々追加されています。
 - [Recurrent Complex](https://mcpedl.com/durability-armor-viewer/) v1.4.0
-- [Vanilla Waypoints](https://mcpedl.com/chunk-viewer/) v1.9.11
+- [Vanilla Waypoints](https://mcpedl.com/chunk-viewer/) v1.9.16
 - [Bedrock Tweaks Resource Packs](https://bedrocktweaks.net/)
   - 統合版のかゆいところに手が届くカスタム可能なリソースパック。  
 
-※バージョンは26/11/14時点の情報です。
+※バージョンは26/12/16時点の情報です。
