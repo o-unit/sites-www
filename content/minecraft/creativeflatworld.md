@@ -19,6 +19,8 @@ sidebar = false
 基本何しても良いですが、他人の建築物を勝手に破壊したらBANします。  
 
 #### サーバ / アドオンなど
+<!-- update-addon-versions: target-start -->
 - [Minecraft Bedrock Dedicated Server](https://www.minecraft.net/ja-jp/download/server/bedrock)  
   - Minecraft公式のサーバソフトウェア。  
     基本的に最新版で稼働させています。  
+<!-- update-addon-versions: target-end -->

@@ -38,8 +38,8 @@ tags = ["Minecraft","サーバ"]
   - [詳細情報]({{< ref "minecraft/corecraft.md" >}})
   - [マップ情報](https://minecraftmaps.o-unit.net/cc/overworld/)
   - 稼働状況：{{< mcstatus id="sv4" >}}
-- [テスト中サーバ]({{< ref "minecraft/java02.md" >}})
+- [テスト中サーバ]({{< ref "minecraft/java01.md" >}})
   - エンチャントが追加されているJava版とBedrock版両方で入れるサーバです。
-  - [詳細情報]({{< ref "minecraft/java02.md" >}})
-  - [マップ情報](https://minecraftmaps.o-unit.net/java02/)
+  - [詳細情報]({{< ref "minecraft/java01.md" >}})
+  - [マップ情報](https://minecraftmaps.o-unit.net/java01/)
   - 稼働状況：{{< mcstatus id="sv6" >}}

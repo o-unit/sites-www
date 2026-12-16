@@ -29,6 +29,7 @@ Bedrock Reimaginedをメインに、いくつかのアドオンを導入した�
 - 新規ツールの追加
 
 #### サーバアプリ / プラグインなど
+<!-- update-addon-versions: target-start -->
 - [docker-minecraft-bedrock-server](https://github.com/itzg/docker-minecraft-bedrock-server)
   - 簡単にMinecraftサーバが立ち上げられるDockerイメージ。
 - [Bedrock Dedicated Server](https://www.minecraft.net/ja-jp/download/server/bedrock)
@@ -43,5 +44,6 @@ Bedrock Reimaginedをメインに、いくつかのアドオンを導入した�
 - [Vanilla Waypoints](https://mcpedl.com/chunk-viewer/) v1.9.16
 - [Bedrock Tweaks Resource Packs](https://bedrocktweaks.net/)
   - 統合版のかゆいところに手が届くカスタム可能なリソースパック。  
+<!-- update-addon-versions: target-end -->
 
 ※バージョンは26/12/16時点の情報です。

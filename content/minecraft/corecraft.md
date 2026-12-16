@@ -28,6 +28,7 @@ Core Craftアドオンを導入した統合版用サーバです。
 - 新規ツールの追加
 
 #### サーバアプリ / プラグインなど
+<!-- update-addon-versions: target-start -->
 - [docker-minecraft-bedrock-server](https://github.com/itzg/docker-minecraft-bedrock-server)
   - 簡単にMinecraftサーバが立ち上げられるDockerイメージ。
 - [Bedrock Dedicated Server](https://www.minecraft.net/ja-jp/download/server/bedrock)
@@ -38,5 +39,6 @@ Core Craftアドオンを導入した統合版用サーバです。
   - MOB・アイテム・ブロック・建築物などを追加
   - バイオームの拡張＆エンドのバイオーム追加
   など色々追加されています。
+<!-- update-addon-versions: target-end -->
 
 ※バージョンは26/12/16時点の情報です。

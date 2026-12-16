@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""bdspackman の出力をもとに Hugo ページのアドオンバージョンを更新する。
+"""bdspackman / プラグイン jar の情報をもとに Hugo ページのアドオンバージョンを更新する。
 
 - ページ駆動: Markdown 内の「バージョン表記のあるリスト項目」だけを対象にする
-- 照合はパックの name フィールドとの完全一致トークンのみ（タイポは吸収しない）
+- 照合はパック名（Bedrock は name、Java は plugin.yml の name）との完全一致トークンのみ
 - 既定は dry-run。--write でファイルに反映する
+- 対象範囲をコメント行で囲んで指定できる（履歴セクションなどを外に置く）:
+  `<!-- update-addon-versions: target-start -->` ～ `<!-- update-addon-versions: target-end -->`
+  Hugo コメント `{{/* ... */}}` でも可。マーカーが無いページは従来どおり全行を対象にする。
 
 --game-root は itzg/docker-minecraft-bedrock-server の標準レイアウト
 （compose の `./data:/data`）を既定値にしてある。判定はフラグではなく構造で行う:
@@ -18,6 +21,7 @@ import re
 import subprocess
 import sys
 import unicodedata
+import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from difflib import unified_diff
@@ -29,8 +33,24 @@ JST = timezone(timedelta(hours=9))
 DEFAULT_GAME_ROOT = Path("./data")
 DEFAULT_CONTENT_ROOT = Path(__file__).resolve().parent.parent / "content" / "minecraft"
 
-# Bedrock Dedicated Server のディレクトリと判定するための痕跡
+# サーバの種類を判定するための痕跡
 BEDROCK_MARKERS = ("worlds", "behavior_packs", "valid_known_packs.json")
+JAVA_MARKERS = ("plugins", "mods")
+
+# Java の実装判定と、収集処理を差し替えるための区分
+JAVA_PLATFORM_LABELS = {
+    "purpur": "Purpur (Paper系)",
+    "paper": "Paper",
+    "spigot": "Spigot/Bukkit系",
+    "fabric": "Fabric",
+    "forge": "Forge",
+    "neoforge": "NeoForge",
+    "vanilla": "Mojang公式 (Vanilla)",
+    "unknown": "Java（実装不明）",
+}
+PLUGIN_PLATFORMS = {"purpur", "paper", "spigot"}
+# 今後 Fabric / Forge / NeoForge / Vanilla の Collector を追加する
+SUPPORTED_JAVA_PLATFORMS = PLUGIN_PLATFORMS
 
 # name から取り除く装飾語（BP/RP の別や定型句）
 STOPWORDS = {
@@ -39,13 +59,37 @@ STOPWORDS = {
     "compatibility", "with", "achievements", "and",
 }
 
-ENTRY_RE = re.compile(
+# Java のプラグイン情報が入っているファイル（優先順）
+PLUGIN_METADATA = ("plugin.yml", "paper-plugin.yml", "bungee.yml", "velocity-plugin.json")
+
+BEDROCK_ENTRY_RE = re.compile(
     r"^- \[(?P<name>[^\]]+)\]\((?P<url>[^)]+)\)\s+v(?P<ver>\d+(?:\.\d+)*)\s*$"
 )
+JAVA_ENTRY_RE = re.compile(
+    r"^- \[(?P<name>[^\]]+)\]\((?P<url>[^)]+)\)\s+(?P<ver>\S.*?)\s*$"
+)
+SERVER_ENTRY_RE = re.compile(
+    r"^- \[(?P<name>[^\]]+)\]\((?P<url>[^)]+)\)\s+version\s+(?P<mc>\S+)\s+build\s+(?P<build>\d+)\s*$"
+)
+TAIL_RE = re.compile(r"^(?P<head>- \[[^\]]+\]\([^)]+\)\s+)(?P<tail>.*)$")
 LASTMOD_RE = re.compile(r"^(?P<pre>lastmod\s*=\s*')(?P<val>[^']*)(?P<post>'.*)$")
 DATE_NOTE_RE = re.compile(r"(※バージョンは)(\d{2}/\d{2}/\d{2})(時点の情報です。)")
+# 自動更新の対象範囲を示すマーカー（Hugo / HTML コメント両対応）
+#   <!-- update-addon-versions: target-start -->
+#   <!-- update-addon-versions: target-end -->
+# マーカーがあれば、その範囲内だけを解析対象にする（外側は履歴など自由に書ける）。
+# マーカーが無ければ従来どおり全行が対象。target-end を省略すると末尾までが対象。
+TARGET_START_RE = re.compile(
+    r"^\s*(?:\{\{/\*|<!--)\s*update-addon-versions:\s*target-start\s*(?:\*/}}|-->)\s*$",
+    re.I,
+)
+TARGET_END_RE = re.compile(
+    r"^\s*(?:\{\{/\*|<!--)\s*update-addon-versions:\s*target-end\s*(?:\*/}}|-->)\s*$",
+    re.I,
+)
 LINE_END_RE = re.compile(r"(\r\n|\n|\r)$")
 VERSION_RE = re.compile(r"^\d+\.\d+(?:\.\d+)*$")
+NUMERIC_PREFIX_RE = re.compile(r"^[vV]?(\d+(?:\.\d+)*)")
 
 EXIT_OK = 0
 EXIT_UPDATED = 10
@@ -59,10 +103,25 @@ EXIT_ERROR = 1
 
 @dataclass
 class Pack:
-    type: str
+    type: str          # BP / RP / PLUGIN
     version: str
-    dir_name: str
     name: str
+    source: str = ""   # dirName や jar ファイル名
+
+
+@dataclass
+class ServerSoftware:
+    name: str          # 例: Purpur
+    mc: str            # 例: 26.2
+    build: str         # 例: 2633
+
+
+@dataclass
+class Instance:
+    path: Path
+    label: str
+    edition: str       # bedrock / java
+    platform: str = ""  # java: purpur / paper / fabric / forge / vanilla など
 
 
 @dataclass
@@ -70,7 +129,8 @@ class Entry:
     index: int          # 0 始まりの行番号
     name: str
     url: str
-    version: str
+    version: str        # ページに書かれているバージョン表記（そのまま）
+    kind: str = "plugin"  # plugin / server
     verdict: str = ""   # 更新 / 変更なし / 要確認
     new_version: str = ""
     detail: str = ""
@@ -81,10 +141,11 @@ class PageResult:
     path: Path
     instance: str
     level_name: str
+    edition: str
+    platform: str = ""
     entries: list[Entry] = field(default_factory=list)
-    unmatched: list[list[Pack]] = field(default_factory=list)  # サーバのみ
+    unmatched: list[list[Pack]] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
-    errors: list[str] = field(default_factory=list)
     diff: list[str] = field(default_factory=list)
     updated: bool = False
 
@@ -126,16 +187,22 @@ def match_score(page_tokens: list[str], pack_tokens: list[str]) -> tuple[float, 
 
 
 def group_packs(packs: list[Pack]) -> dict[str, list[Pack]]:
-    """同一 name（= BP/RP ペア）を1グループにまとめる。"""
+    """同一 name（Bedrock の BP/RP ペアなど）を1グループにまとめる。"""
     groups: dict[str, list[Pack]] = {}
     for pack in packs:
-        key = " ".join(normalize(pack.name)) or pack.dir_name
+        key = " ".join(normalize(pack.name)) or pack.source
         groups.setdefault(key, []).append(pack)
     return groups
 
 
+def version_key(version: str) -> tuple[int, ...]:
+    """比較用の数値キー。'1.5.2 [build 141]' や 'V1.0' にも耐える。"""
+    m = NUMERIC_PREFIX_RE.match(version.strip())
+    return tuple(int(x) for x in m.group(1).split(".")) if m else (0,)
+
+
 def group_version(packs: list[Pack]) -> str:
-    return max((p.version for p in packs), key=semver_key)
+    return max((p.version for p in packs), key=version_key)
 
 
 def strip_colors(text: str) -> str:
@@ -150,11 +217,8 @@ def pad(text: str, width: int) -> str:
     return text + " " * max(0, width - display_width(text))
 
 
-def semver_key(version: str) -> tuple[int, ...]:
-    return tuple(int(x) for x in version.split("."))
-
-
-def resolve_entry(entry: Entry, groups: dict[str, list[Pack]]) -> tuple[list[Pack] | None, str]:
+def resolve_entry(entry: Entry, groups: dict[str, list[Pack]],
+                  edition: str) -> tuple[list[Pack] | None, str]:
     """ページ項目に対応するパックのグループを返す。(グループ, 理由)"""
     page_tokens = normalize(entry.name)
     scored: list[tuple[float, str, list[Pack], str]] = []
@@ -163,18 +227,22 @@ def resolve_entry(entry: Entry, groups: dict[str, list[Pack]]) -> tuple[list[Pac
         scored.append((score, note, packs, key))
     scored.sort(key=lambda x: (-x[0], x[3]))
 
-    best = scored[0] if scored else None
-    if best is None or best[0] < 1.0:
+    if not scored or scored[0][0] < 1.0:
         return None, "サーバ内に該当パックなし"
     if len(scored) > 1 and scored[1][0] >= 1.0:
         return None, "複数のパックに一致（曖昧）"
-    if best[1]:
-        entry.detail = best[1]
-    return best[2], ""
+
+    best_score, note, packs, _ = scored[0]
+    if edition == "java" and len(packs) > 1:
+        files = ", ".join(p.source for p in packs)
+        return None, f"jarが複数あります（{files}）"
+    if note:
+        entry.detail = note
+    return packs, ""
 
 
 # --------------------------------------------------------------------------
-# bdspackman / server.properties
+# サーバの検出
 # --------------------------------------------------------------------------
 
 def read_level_name(props_path: Path) -> str | None:
@@ -185,17 +253,92 @@ def read_level_name(props_path: Path) -> str | None:
     return None
 
 
-@dataclass
-class Instance:
-    label: str       # 表示用
-    cwd: Path        # bdspackman の作業ディレクトリ
-    serverdir: str   # bdspackman -serverdir に渡す値
-
-
 def looks_like_bedrock(path: Path) -> bool:
     if any((path / marker).exists() for marker in BEDROCK_MARKERS):
         return True
     return any(path.glob("bedrock_server*"))
+
+
+def looks_like_java(path: Path) -> bool:
+    if any((path / marker).is_dir() for marker in JAVA_MARKERS):
+        return True
+    return any(path.glob("*.jar"))
+
+
+def classify(path: Path) -> str | None:
+    if looks_like_bedrock(path):
+        return "bedrock"
+    if looks_like_java(path):
+        return "java"
+    return None
+
+
+def read_version_history_current(path: Path) -> str:
+    """version_history.json の currentVersion を小文字で返す（無ければ空文字）。"""
+    history = path / "version_history.json"
+    if not history.is_file():
+        return ""
+    try:
+        data = json.loads(history.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return ""
+    return str(data.get("currentVersion", "")).lower()
+
+
+def detect_java_platform(path: Path) -> str:
+    """Java サーバの実装をディレクトリ構造と jar 名から判定する。
+
+    Fabric / Forge / Vanilla は Collector 未実装でも、ここで事前に判定しておく。
+    """
+    jars = sorted(p.name.lower() for p in path.glob("*.jar") if p.is_file())
+
+    def has_jar(*prefixes: str) -> bool:
+        return any(name.startswith(prefixes) for name in jars)
+
+    # ランチャー系を先に判定する（server.jar を同梱していても区別するため）
+    if ((path / "libraries" / "net" / "neoforged" / "neoforge").is_dir()
+            or has_jar("neoforge-")):
+        return "neoforge"
+    if ((path / "libraries" / "net" / "minecraftforge" / "forge").is_dir()
+            or has_jar("forge-")):
+        return "forge"
+    if ((path / ".fabric").is_dir()
+            or (path / "fabric-server-launch.properties").is_file()
+            or (path / "libraries" / "net" / "fabricmc").is_dir()
+            or has_jar("fabric-server", "fabric-loader")):
+        return "fabric"
+
+    if has_jar("purpur-") or (path / "purpur.yml").is_file():
+        return "purpur"
+    if (has_jar("paper-", "paperclip-")
+            or (path / "config" / "paper-global.yml").is_file()
+            or (path / "config" / "paper-world-defaults.yml").is_file()):
+        return "paper"
+    if has_jar("spigot-", "craftbukkit-") or (path / "spigot.yml").is_file():
+        return "spigot"
+
+    current = read_version_history_current(path)
+    for name in ("purpur", "paper", "neoforge", "forge", "fabric", "spigot"):
+        if name in current:
+            return name
+
+    if (path / "mods").is_dir():
+        return "unknown"
+    if any(name == "server.jar" or name.startswith("minecraft_server") for name in jars):
+        return "vanilla"
+    return "unknown"
+
+
+def describe_platform(edition: str, platform: str) -> str:
+    if edition == "bedrock":
+        return "bedrock"
+    label = JAVA_PLATFORM_LABELS.get(platform, platform or "unknown")
+    return f"java/{platform or 'unknown'}: {label}"
+
+
+def make_instance(path: Path, label: str, edition: str) -> Instance:
+    platform = "bedrock" if edition == "bedrock" else detect_java_platform(path)
+    return Instance(path=path, label=label, edition=edition, platform=platform)
 
 
 def discover_instances(game_root: Path) -> tuple[list[Instance], list[str], str]:
@@ -214,7 +357,10 @@ def discover_instances(game_root: Path) -> tuple[list[Instance], list[str], str]
         ]
         if nested:
             note += f"（配下の {len(nested)} ディレクトリは対象外）"
-        return [Instance(label=str(game_root), cwd=root.parent, serverdir=root.name)], skipped, note
+        edition = classify(root)
+        if edition is None:
+            return [], [f"{game_root}: Bedrock / Java のデータと判定できないためスキップ"], note
+        return [make_instance(root, str(game_root), edition)], skipped, note
 
     found: list[Instance] = []
     for props in sorted(root.glob("*/server.properties")):
@@ -222,17 +368,23 @@ def discover_instances(game_root: Path) -> tuple[list[Instance], list[str], str]
         if name.startswith("."):
             skipped.append(f"{name}: 隠しディレクトリのためスキップ")
             continue
-        if not looks_like_bedrock(props.parent):
-            skipped.append(f"{name}: Bedrock のデータと判定できないためスキップ")
+        edition = classify(props.parent)
+        if edition is None:
+            skipped.append(f"{name}: Bedrock / Java のデータと判定できないためスキップ")
             continue
-        found.append(Instance(label=name, cwd=root, serverdir=name))
+        found.append(make_instance(props.parent, name, edition))
     return found, skipped, ""
 
 
-def fetch_packs(binary: str, game_root: Path, instance: str) -> list[Pack]:
+# --------------------------------------------------------------------------
+# パック情報の取得
+# --------------------------------------------------------------------------
+
+def fetch_bedrock_packs(instance: Instance, binary: str) -> list[Pack]:
     proc = subprocess.run(
-        [binary, "-serverdir", instance, "-dirname", "-lang", "en_US", "-format", "json"],
-        cwd=game_root, capture_output=True, text=True,
+        [binary, "-serverdir", instance.path.name, "-dirname",
+         "-lang", "en_US", "-format", "json"],
+        cwd=instance.path.parent, capture_output=True, text=True,
     )
     if proc.returncode != 0:
         raise RuntimeError(
@@ -255,34 +407,141 @@ def fetch_packs(binary: str, game_root: Path, instance: str) -> list[Pack]:
         packs.append(Pack(
             type=str(item.get("type", "")),
             version=version,
-            dir_name=str(item.get("dirName", "")),
             name=str(item.get("name", "")),
+            source=str(item.get("dirName", "")),
         ))
     return packs
+
+
+def read_plugin_metadata(jar: Path) -> tuple[str | None, str | None]:
+    """jar から plugin.yml 等を読み、(name, version) を返す。"""
+    try:
+        with zipfile.ZipFile(jar) as archive:
+            names = archive.namelist()
+            for candidate in PLUGIN_METADATA:
+                if candidate not in names:
+                    continue
+                text = archive.read(candidate).decode("utf-8", "replace")
+                name = re.search(r"^name:\s*[\"']?(.+?)[\"']?\s*$", text, re.M)
+                version = re.search(r"^version:\s*[\"']?(.+?)[\"']?\s*$", text, re.M)
+                return (name.group(1) if name else None), (version.group(1) if version else None)
+    except (zipfile.BadZipFile, OSError):
+        return None, None
+    return None, None
+
+
+def fetch_java_packs(instance: Instance, warnings: list[str]) -> list[Pack]:
+    """Java サーバの実装に応じてアドオン情報を収集する（拡張ポイント）。"""
+    if instance.platform in PLUGIN_PLATFORMS:
+        return fetch_plugin_packs(instance, warnings)
+    # Fabric / Forge / NeoForge / Vanilla の Collector は今後ここに追加する
+    warnings.append(
+        f"{instance.label}: {describe_platform(instance.edition, instance.platform)} は未対応です"
+    )
+    return []
+
+
+def fetch_plugin_packs(instance: Instance, warnings: list[str]) -> list[Pack]:
+    plugins = instance.path / "plugins"
+    if not plugins.is_dir():
+        return []
+
+    packs: list[Pack] = []
+    for jar in sorted(plugins.glob("*.jar")):
+        name, version = read_plugin_metadata(jar)
+        if name is None:
+            warnings.append(f"{instance.label}: {jar.name} からプラグイン情報を読めません")
+            continue
+        if not version or "${" in version:
+            m = re.search(r"-(\d+(?:\.\d+)+)", jar.stem)
+            if not m:
+                warnings.append(
+                    f"{instance.label}: {jar.name} のバージョンを特定できません"
+                    f"（plugin.yml: {version!r}）"
+                )
+                continue
+            warnings.append(
+                f"{instance.label}: {jar.name} のバージョンを jar 名から補完しました"
+                f"（{m.group(1)}）"
+            )
+            version = m.group(1)
+        packs.append(Pack(type="PLUGIN", version=version, name=name, source=jar.name))
+    return packs
+
+
+def fetch_server_software(instance: Instance) -> ServerSoftware | None:
+    """サーバ本体（Purpur / Paper など）のバージョンを推定する。"""
+    current = read_version_history_current(instance.path)
+    mc_match = re.search(r"mc:\s*([^)]+)\)", current)
+
+    if instance.platform == "purpur":
+        # 例: "1.21.11-2568-f57bd86 (MC: 1.21.11)"
+        build = re.search(r"-(\d+)-", current)
+        if build and mc_match:
+            return ServerSoftware(name="Purpur", mc=mc_match.group(1).strip(),
+                                  build=build.group(1))
+        # 例: purpur-26.2-2633.jar
+        for jar in sorted(instance.path.glob("purpur-*.jar")):
+            m = re.match(r"purpur-(.+)-(\d+)\.jar$", jar.name, re.I)
+            if m:
+                return ServerSoftware(name="Purpur", mc=m.group(1), build=m.group(2))
+    elif instance.platform == "paper":
+        # 例: "git-Paper-196 (MC: 1.21.11)"
+        build = re.search(r"git-paper-(\d+)", current)
+        if build and mc_match:
+            return ServerSoftware(name="Paper", mc=mc_match.group(1).strip(),
+                                  build=build.group(1))
+        for jar in sorted(instance.path.glob("paper-*.jar")):
+            m = re.match(r"paper-(.+)-(\d+)\.jar$", jar.name, re.I)
+            if m:
+                return ServerSoftware(name="Paper", mc=m.group(1), build=m.group(2))
+    return None
 
 
 # --------------------------------------------------------------------------
 # Markdown 処理
 # --------------------------------------------------------------------------
 
-def parse_entries(lines: list[str]) -> list[Entry]:
+def parse_entries(lines: list[str], edition: str) -> list[Entry]:
     entries: list[Entry] = []
+    has_markers = any(
+        TARGET_START_RE.match(LINE_END_RE.sub("", raw))
+        or TARGET_END_RE.match(LINE_END_RE.sub("", raw))
+        for raw in lines
+    )
+    in_target = not has_markers
     for index, raw in enumerate(lines):
         body = LINE_END_RE.sub("", raw)
-        m = ENTRY_RE.match(body)
+        if TARGET_START_RE.match(body):
+            in_target = True
+            continue
+        if TARGET_END_RE.match(body):
+            in_target = False
+            continue
+        if not in_target:
+            continue
+        if edition == "java":
+            m = SERVER_ENTRY_RE.match(body)
+            if m:
+                entries.append(Entry(index=index, name=m.group("name"), url=m.group("url"),
+                                     version=f"version {m.group('mc')} build {m.group('build')}",
+                                     kind="server"))
+                continue
+            m = JAVA_ENTRY_RE.match(body)
+        else:
+            m = BEDROCK_ENTRY_RE.match(body)
         if m:
             entries.append(Entry(index=index, name=m.group("name"),
                                  url=m.group("url"), version=m.group("ver")))
     return entries
 
 
-def replace_line_version(raw: str, new_version: str) -> str:
+def replace_line_tail(raw: str, new_tail: str) -> str:
     body = LINE_END_RE.sub("", raw)
     ending = raw[len(body):]
-    m = ENTRY_RE.match(body)
+    m = TAIL_RE.match(body)
     assert m is not None
-    body = f"{body[:m.start('ver')]}{new_version}{body[m.end('ver'):]}"
-    return body + ending
+    return f"{m.group('head')}{new_tail}{ending}"
 
 
 def update_metadata(lines: list[str], now: datetime) -> list[str]:
@@ -304,13 +563,15 @@ def update_metadata(lines: list[str], now: datetime) -> list[str]:
     return result
 
 
-def process_page(path: Path, instance: str, level_name: str,
-                 packs: list[Pack], now: datetime, write: bool) -> PageResult:
-    result = PageResult(path=path, instance=instance, level_name=level_name)
+def process_page(instance: Instance, page: Path, level_name: str,
+                 packs: list[Pack], software: ServerSoftware | None,
+                 now: datetime, write: bool) -> PageResult:
+    result = PageResult(path=page, instance=instance.label, level_name=level_name,
+                        edition=instance.edition, platform=instance.platform)
 
-    text = path.read_text(encoding="utf-8")
+    text = page.read_text(encoding="utf-8")
     lines = text.splitlines(keepends=True)
-    entries = parse_entries(lines)
+    entries = parse_entries(lines, instance.edition)
     if not entries:
         return result
     result.entries = entries
@@ -319,49 +580,63 @@ def process_page(path: Path, instance: str, level_name: str,
     matched_keys: set[str] = set()
 
     for entry in entries:
-        resolved, reason = resolve_entry(entry, groups)
+        if entry.kind == "server":
+            if software is None:
+                entry.verdict = "要確認"
+                entry.detail = "サーバ本体のバージョンを取得できません"
+                result.warnings.append(f"{entry.name}: {entry.detail}")
+                continue
+            if normalize(entry.name) != normalize(software.name):
+                entry.verdict = "要確認"
+                entry.detail = f"サーバ本体は {software.name} です"
+                result.warnings.append(f"{entry.name}: {entry.detail}")
+                continue
+            entry.new_version = f"version {software.mc} build {software.build}"
+            entry.verdict = "変更なし" if entry.new_version == entry.version else "更新"
+            continue
+
+        resolved, reason = resolve_entry(entry, groups, instance.edition)
         if resolved is None:
             entry.verdict = "要確認"
             entry.detail = reason
             result.warnings.append(f"{entry.name}: {reason}")
             continue
 
-        matched_keys.add(" ".join(normalize(resolved[0].name)) or resolved[0].dir_name)
+        matched_keys.add(" ".join(normalize(resolved[0].name)) or resolved[0].source)
         versions = {p.version for p in resolved}
         if len(versions) > 1:
             result.warnings.append(
-                f"{entry.name}: BP/RP でバージョンが不一致 {sorted(versions, key=semver_key)}"
+                f"{entry.name}: 複数のバージョンが混在 {sorted(versions, key=version_key)}"
             )
         new_version = group_version(resolved)
         entry.new_version = new_version
         if new_version == entry.version:
             entry.verdict = "変更なし"
-        elif semver_key(new_version) < semver_key(entry.version):
+        elif version_key(new_version) < version_key(entry.version):
             entry.verdict = "要確認"
-            entry.detail = f"ダウングレード v{entry.version} -> v{new_version}"
+            entry.detail = f"ダウングレード {entry.version} -> {new_version}"
             result.warnings.append(f"{entry.name}: {entry.detail}")
         else:
             entry.verdict = "更新"
 
-    # JSON にしか無いパック（ページ未記載）
     result.unmatched = [packs for key, packs in groups.items() if key not in matched_keys]
 
     updates = [e for e in entries if e.verdict == "更新"]
     if updates:
         new_lines = list(lines)
         for entry in updates:
-            new_lines[entry.index] = replace_line_version(new_lines[entry.index],
-                                                          entry.new_version)
+            tail = f"v{entry.new_version}" if instance.edition == "bedrock" else entry.new_version
+            new_lines[entry.index] = replace_line_tail(new_lines[entry.index], tail)
         new_lines = update_metadata(new_lines, now)
         new_text = "".join(new_lines)
         if new_text != text:
             result.updated = True
             if write:
-                path.write_text(new_text, encoding="utf-8")
+                page.write_text(new_text, encoding="utf-8")
             result.diff = list(unified_diff(
                 text.splitlines(keepends=True),
                 new_text.splitlines(keepends=True),
-                fromfile=f"a/{path.name}", tofile=f"b/{path.name}",
+                fromfile=f"a/{page.name}", tofile=f"b/{page.name}",
             ))
     return result
 
@@ -371,7 +646,7 @@ def process_page(path: Path, instance: str, level_name: str,
 # --------------------------------------------------------------------------
 
 def report(result: PageResult, write: bool) -> None:
-    rel = f"{result.instance} -> {result.path.name}"
+    rel = f"{result.instance} -> {result.path.name} ({describe_platform(result.edition, result.platform)})"
     if not result.entries:
         print(f"\n=== {rel} ===\n  バージョン記載なし: 対象外")
         return
@@ -379,11 +654,11 @@ def report(result: PageResult, write: bool) -> None:
     print(f"\n=== {rel} ===")
     for entry in result.entries:
         if entry.verdict == "更新":
-            detail = f"v{entry.version} -> v{entry.new_version}"
+            detail = f"{entry.version} -> {entry.new_version}"
         elif entry.verdict == "変更なし":
-            detail = f"v{entry.version}"
+            detail = entry.version
         else:
-            detail = f"v{entry.version} ({entry.detail})"
+            detail = f"{entry.version} ({entry.detail})"
         note = f"  [{entry.detail}]" if entry.detail and entry.verdict == "更新" else ""
         print(f"  {pad(entry.verdict, 8)} {pad(entry.name, 30)} {detail}{note}")
 
@@ -391,15 +666,12 @@ def report(result: PageResult, write: bool) -> None:
         print("  -- サーバのみ（ページ未記載） --")
         for packs in result.unmatched:
             types = "/".join(sorted({p.type for p in packs}))
-            print(f"     {types:<5} {group_version(packs):<8} {strip_colors(packs[0].name)}")
+            print(f"     {types:<6} {group_version(packs):<24} {strip_colors(packs[0].name)}")
 
     if result.diff:
         print()
         sys.stdout.writelines(result.diff)
-        if write:
-            print("  (書き換え済み)")
-        else:
-            print("  (dry-run: 書き換えていません)")
+        print("  (書き換え済み)" if write else "  (dry-run: 書き換えていません)")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -415,6 +687,7 @@ def main(argv: list[str] | None = None) -> int:
     now = datetime.now(JST)
     results: list[PageResult] = []
     errors: list[str] = []
+    extra_warnings: list[str] = []
 
     instances, skipped, note = discover_instances(args.game_root)
     if note:
@@ -433,30 +706,52 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_ERROR
 
     for inst in instances:
-        props = inst.cwd / inst.serverdir / "server.properties"
+        props = inst.path / "server.properties"
         level_name = read_level_name(props)
         if not level_name:
             errors.append(f"{inst.label}: server.properties に level-name がありません")
             continue
+
         page = args.content_root / f"{level_name.lower()}.md"
         if not page.exists():
-            print(f"\n=== {inst.label} -> {page.name} ===\n  ページがありません: 対象外")
+            page = args.content_root / f"{inst.path.name.lower()}.md"
+        if not page.exists():
+            print(f"\n=== {inst.label} -> (ページなし) ===\n  ページがありません: 対象外")
             continue
+
+        if inst.edition == "java" and inst.platform not in SUPPORTED_JAVA_PLATFORMS:
+            plat = describe_platform(inst.edition, inst.platform)
+            msg = f"{inst.label}: {plat} は Collector 未対応のため対象外です"
+            extra_warnings.append(msg)
+            print(f"\n=== {inst.label} -> {page.name} ({plat}) ===\n  {msg}")
+            continue
+
+        warnings: list[str] = []
+        software: ServerSoftware | None = None
         try:
-            packs = fetch_packs(args.bdspackman, inst.cwd, inst.serverdir)
+            if inst.edition == "bedrock":
+                packs = fetch_bedrock_packs(inst, args.bdspackman)
+            else:
+                packs = fetch_java_packs(inst, warnings)
+                software = fetch_server_software(inst)
         except (RuntimeError, OSError) as exc:
             errors.append(f"{inst.label}: {exc}")
             continue
-        result = process_page(page, inst.label, level_name, packs, now, args.write)
+
+        result = process_page(inst, page, level_name, packs, software, now, args.write)
+        result.warnings = warnings + result.warnings
         results.append(result)
         report(result, args.write)
 
     updated = [r for r in results if r.updated]
-    warned = [r for r in results if r.warnings]
+    all_warnings = [w for r in results for w in r.warnings] + extra_warnings
+    warned = bool(all_warnings)
 
     print("\n--- まとめ ---")
-    print(f"  更新: {len(updated)} ファイル / 要確認: {sum(len(r.warnings) for r in results)} 件"
+    print(f"  更新: {len(updated)} ファイル / 要確認: {len(all_warnings)} 件"
           f" / エラー: {len(errors)} 件")
+    for warning in all_warnings:
+        print(f"  WARN {warning}", file=sys.stderr)
     for err in errors:
         print(f"  ERROR {err}", file=sys.stderr)
     if updated and not args.write:
