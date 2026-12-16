@@ -84,7 +84,6 @@ BlueMapによるマップ表示に対応しています。
 - [DeathLogger](https://modrinth.com/plugin/deathlogger-ashkiano) 1.0
   - 死亡時の座標をサーバ側のログに残すプラグイン。
 - [EssentialsC](https://modrinth.com/plugin/essentialsc) 4.3.7
-- [LocatorToggle](https://modrinth.com/plugin/locatortoggle) 1.3
 - [Sit](https://modrinth.com/plugin/stairsit) 1.7.3
   - 下付きハーフブロックと階段に座れるようになるプラグイン。
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) 1.7.3-b131
@@ -114,5 +113,9 @@ BlueMapによるマップ表示に対応しています。
 - [packetevents](https://modrinth.com/plugin/packetevents) 2.15.1
   - 色々なプラグインで使うライブラリ。
 <!-- update-addon-versions: target-end -->
+
+#### 過去に使用していたサーバアプリ / プラグインなど
+- [LocatorToggle](https://modrinth.com/plugin/locatortoggle) 1.3
+  - ロケーターバーの切り替えができるプラグイン。
 
 ※バージョンは26/12/16時点の情報です。
