@@ -6,9 +6,8 @@
 - 既定は dry-run。--write でファイルに反映する
 
 --game-root は itzg/docker-minecraft-bedrock-server の標準レイアウト
-（compose の `./data:/data`）を既定値にしてある。単一サーバなら
-`./data` に server.properties が直接入っており、複数サーバを並べている場合は
-`<game-root>/<インスタンス名>/server.properties` を走査する。
+（compose の `./data:/data`）を既定値にしてある。判定はフラグではなく構造で行う:
+`<game-root>/server.properties` があれば単一、なければ配下のディレクトリを走査する。
 """
 
 from __future__ import annotations
@@ -29,6 +28,9 @@ JST = timezone(timedelta(hours=9))
 # itzg/docker-minecraft-bedrock-server の compose 例は volumes: ./data:/data
 DEFAULT_GAME_ROOT = Path("./data")
 DEFAULT_CONTENT_ROOT = Path(__file__).resolve().parent.parent / "content" / "minecraft"
+
+# Bedrock Dedicated Server のディレクトリと判定するための痕跡
+BEDROCK_MARKERS = ("worlds", "behavior_packs", "valid_known_packs.json")
 
 # name から取り除く装飾語（BP/RP の別や定型句）
 STOPWORDS = {
@@ -190,19 +192,41 @@ class Instance:
     serverdir: str   # bdspackman -serverdir に渡す値
 
 
-def discover_instances(game_root: Path, pattern: str) -> list[Instance]:
-    """itzg の ./data 単体構成と、インスタンスを並べた親ディレクトリの両対応。"""
+def looks_like_bedrock(path: Path) -> bool:
+    if any((path / marker).exists() for marker in BEDROCK_MARKERS):
+        return True
+    return any(path.glob("bedrock_server*"))
+
+
+def discover_instances(game_root: Path) -> tuple[list[Instance], list[str], str]:
+    """構造から単一／複数モードを判定してインスタンスを返す。
+
+    戻り値: (インスタンス一覧, スキップ理由の一覧, 補足メッセージ)
+    """
     root = game_root.expanduser().resolve()
+    skipped: list[str] = []
+
     if (root / "server.properties").is_file():
-        return [Instance(label=str(game_root), cwd=root.parent, serverdir=root.name)]
+        note = f"{game_root} に server.properties があるため単一モードで処理します"
+        nested = [
+            p.parent.name for p in root.glob("*/server.properties")
+            if not p.parent.name.startswith(".")
+        ]
+        if nested:
+            note += f"（配下の {len(nested)} ディレクトリは対象外）"
+        return [Instance(label=str(game_root), cwd=root.parent, serverdir=root.name)], skipped, note
 
     found: list[Instance] = []
-    for props in sorted(root.glob(f"{pattern}/server.properties")):
+    for props in sorted(root.glob("*/server.properties")):
         name = props.parent.name
         if name.startswith("."):
+            skipped.append(f"{name}: 隠しディレクトリのためスキップ")
+            continue
+        if not looks_like_bedrock(props.parent):
+            skipped.append(f"{name}: Bedrock のデータと判定できないためスキップ")
             continue
         found.append(Instance(label=name, cwd=root, serverdir=name))
-    return found
+    return found, skipped, ""
 
 
 def fetch_packs(binary: str, game_root: Path, instance: str) -> list[Pack]:
@@ -386,15 +410,19 @@ def main(argv: list[str] | None = None) -> int:
                              " (既定: ./data)")
     parser.add_argument("--content-root", type=Path, default=DEFAULT_CONTENT_ROOT)
     parser.add_argument("--bdspackman", default="bdspackman")
-    parser.add_argument("--pattern", default="bedrock*",
-                        help="複数インスタンス時のディレクトリ名パターン (既定: bedrock*)")
     args = parser.parse_args(argv)
 
     now = datetime.now(JST)
     results: list[PageResult] = []
     errors: list[str] = []
 
-    instances = discover_instances(args.game_root, args.pattern)
+    instances, skipped, note = discover_instances(args.game_root)
+    if note:
+        print(f"※ {note}")
+    if skipped:
+        print("--- スキップ ---")
+        for reason in skipped:
+            print(f"  {reason}")
     if not instances:
         print(
             f"サーバが見つかりません: {args.game_root}\n"
