@@ -1,0 +1,13 @@
+[project]
+name = "gpu-price"
+version = "0.1.0"
+description = "中古GPU相場の週次集計とHugo md生成"
+requires-python = ">=3.11"
+# ドスパラ取得とmd生成は標準ライブラリのみ。
+# playwright はパソコン工房取得 (JS描画ページのスクロール) にだけ必要。
+dependencies = [
+    "playwright",
+]
+
+[tool.uv]
+package = false

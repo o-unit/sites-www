@@ -1,0 +1,4 @@
+# 自宅サーバの、普段 sites-www に push しているユーザの crontab に入れる想定。
+# 毎週月曜 9:00 に集計 -> md生成 -> コミット -> push (Cloudflare Pagesがデプロイ)
+# パスは実際のクローン先に合わせて書き換えること。
+0 9 * * 1 cd /home/USER/sites-www && /usr/bin/python3 tools/gpu-price/gpu_price.py --repo /home/USER/sites-www --commit --push >> /home/USER/gpu-price.log 2>&1

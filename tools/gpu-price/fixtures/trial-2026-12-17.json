@@ -1,0 +1,348 @@
+{
+  "date": "2026-12-17",
+  "note": "2026-12-17 trial aggregation, all shops combined; median is approximate",
+  "aggregates": [
+    {
+      "chip": "RTX 3060 Ti",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 191,
+      "min_price": 38980,
+      "median_price": 42762,
+      "max_price": 47900
+    },
+    {
+      "chip": "RTX 3070",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 147,
+      "min_price": 44900,
+      "median_price": 47997,
+      "max_price": 52980
+    },
+    {
+      "chip": "RTX 4070",
+      "vram_gb": 12,
+      "shop": "all",
+      "count": 97,
+      "min_price": 101981,
+      "median_price": 109587,
+      "max_price": 125900
+    },
+    {
+      "chip": "RTX 2070 SUPER",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 94,
+      "min_price": 27000,
+      "median_price": 31869,
+      "max_price": 32901
+    },
+    {
+      "chip": "RTX 4060",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 88,
+      "min_price": 56900,
+      "median_price": 58813,
+      "max_price": 61900
+    },
+    {
+      "chip": "RTX 4060 Ti",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 62,
+      "min_price": 59980,
+      "median_price": 64821,
+      "max_price": 109900
+    },
+    {
+      "chip": "RTX 4070 Ti",
+      "vram_gb": 12,
+      "shop": "all",
+      "count": 55,
+      "min_price": 104980,
+      "median_price": 121216,
+      "max_price": 134900
+    },
+    {
+      "chip": "RTX 3070 Ti",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 46,
+      "min_price": 49800,
+      "median_price": 52650,
+      "max_price": 58900
+    },
+    {
+      "chip": "RTX 3080",
+      "vram_gb": 10,
+      "shop": "all",
+      "count": 36,
+      "min_price": 59900,
+      "median_price": 63854,
+      "max_price": 79981
+    },
+    {
+      "chip": "RTX 2060",
+      "vram_gb": 6,
+      "shop": "all",
+      "count": 33,
+      "min_price": 22900,
+      "median_price": 24900,
+      "max_price": 26900
+    },
+    {
+      "chip": "RTX 2080 SUPER",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 30,
+      "min_price": 43900,
+      "median_price": 43900,
+      "max_price": 46900
+    },
+    {
+      "chip": "RTX 3050",
+      "vram_gb": 6,
+      "shop": "all",
+      "count": 28,
+      "min_price": 27000,
+      "median_price": 32280,
+      "max_price": 35980
+    },
+    {
+      "chip": "RTX 5070",
+      "vram_gb": 12,
+      "shop": "all",
+      "count": 26,
+      "min_price": 128900,
+      "median_price": 137200,
+      "max_price": 144980
+    },
+    {
+      "chip": "RTX 3050",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 25,
+      "min_price": 33900,
+      "median_price": 33913,
+      "max_price": 34900
+    },
+    {
+      "chip": "RTX 2070",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 21,
+      "min_price": 26980,
+      "median_price": 31110,
+      "max_price": 38980
+    },
+    {
+      "chip": "RTX 5060 Ti",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 20,
+      "min_price": 76980,
+      "median_price": 89008,
+      "max_price": 89900
+    },
+    {
+      "chip": "RX 7600",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 19,
+      "min_price": 40900,
+      "median_price": 42799,
+      "max_price": 45900
+    },
+    {
+      "chip": "RTX 4070 SUPER",
+      "vram_gb": 12,
+      "shop": "all",
+      "count": 18,
+      "min_price": 114980,
+      "median_price": 122413,
+      "max_price": 130901
+    },
+    {
+      "chip": "RTX 5060",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 14,
+      "min_price": 70900,
+      "median_price": 74626,
+      "max_price": 74900
+    },
+    {
+      "chip": "RX 7800 XT",
+      "vram_gb": 16,
+      "shop": "all",
+      "count": 12,
+      "min_price": 81900,
+      "median_price": 85900,
+      "max_price": 93300
+    },
+    {
+      "chip": "RTX 3060",
+      "vram_gb": 12,
+      "shop": "all",
+      "count": 10,
+      "min_price": 49900,
+      "median_price": 53916,
+      "max_price": 54901
+    },
+    {
+      "chip": "RTX 4090",
+      "vram_gb": 24,
+      "shop": "all",
+      "count": 9,
+      "min_price": 549800,
+      "median_price": 581056,
+      "max_price": 629980
+    },
+    {
+      "chip": "RX 9070 XT",
+      "vram_gb": 16,
+      "shop": "all",
+      "count": 8,
+      "min_price": 129900,
+      "median_price": 132598,
+      "max_price": 151480
+    },
+    {
+      "chip": "RX 9060 XT",
+      "vram_gb": 16,
+      "shop": "all",
+      "count": 7,
+      "min_price": 79900,
+      "median_price": 85637,
+      "max_price": 89980
+    },
+    {
+      "chip": "RTX 5080",
+      "vram_gb": 16,
+      "shop": "all",
+      "count": 6,
+      "min_price": 279900,
+      "median_price": 286594,
+      "max_price": 299981
+    },
+    {
+      "chip": "RTX 4060 Ti",
+      "vram_gb": 16,
+      "shop": "all",
+      "count": 3,
+      "min_price": 114900,
+      "median_price": 115093,
+      "max_price": 115480
+    },
+    {
+      "chip": "RX 9070",
+      "vram_gb": 16,
+      "shop": "all",
+      "count": 3,
+      "min_price": 126980,
+      "median_price": 126980,
+      "max_price": 126980
+    },
+    {
+      "chip": "RTX 3060",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 3,
+      "min_price": 52980,
+      "median_price": 52980,
+      "max_price": 52980
+    },
+    {
+      "chip": "RX 6500 XT",
+      "vram_gb": 4,
+      "shop": "all",
+      "count": 3,
+      "min_price": 15980,
+      "median_price": 22647,
+      "max_price": 35980
+    },
+    {
+      "chip": "RTX 3080",
+      "vram_gb": 12,
+      "shop": "all",
+      "count": 1,
+      "min_price": 88900,
+      "median_price": 88900,
+      "max_price": 88900
+    },
+    {
+      "chip": "RX 6600",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 1,
+      "min_price": 34480,
+      "median_price": 34480,
+      "max_price": 34480
+    },
+    {
+      "chip": "RTX 2060 SUPER",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 1,
+      "min_price": 26980,
+      "median_price": 26980,
+      "max_price": 26980
+    },
+    {
+      "chip": "RTX 5050",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 1,
+      "min_price": 75980,
+      "median_price": 75980,
+      "max_price": 75980
+    },
+    {
+      "chip": "RX 5600 XT",
+      "vram_gb": 6,
+      "shop": "all",
+      "count": 1,
+      "min_price": 12980,
+      "median_price": 12980,
+      "max_price": 12980
+    },
+    {
+      "chip": "RX 5700",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 1,
+      "min_price": 12980,
+      "median_price": 12980,
+      "max_price": 12980
+    },
+    {
+      "chip": "RTX 2080",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 1,
+      "min_price": 33980,
+      "median_price": 33980,
+      "max_price": 33980
+    },
+    {
+      "chip": "RTX 5070 Ti",
+      "vram_gb": 16,
+      "shop": "all",
+      "count": 1,
+      "min_price": 239800,
+      "median_price": 239800,
+      "max_price": 239800
+    },
+    {
+      "chip": "RX 6600 XT",
+      "vram_gb": 8,
+      "shop": "all",
+      "count": 1,
+      "min_price": 31980,
+      "median_price": 31980,
+      "max_price": 31980
+    }
+  ]
+}

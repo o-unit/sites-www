@@ -23,9 +23,13 @@ name = "自宅サーバ"
 url = "/homeserver/"
 weight = 30
 [[menu.main]]
+name = "GPU相場"
+url = "/gpu/"
+weight = 40
+[[menu.main]]
 name = "ブログ"
 url = "/post/"
-weight = 40
+weight = 50
 
 [[menu.minecraft]]
   name = "サーバーへの接続方法"

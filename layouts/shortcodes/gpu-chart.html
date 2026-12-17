@@ -1,0 +1,47 @@
+{{- /* Usage: {{< gpu-chart model="rtx-4070-12gb" >}}  Data: data/gpu/<model>.json */ -}}
+{{- $model := .Get "model" -}}
+{{- $data := index hugo.Data.gpu $model -}}
+<div class="gpu-chart" data-model="{{ $model }}">
+  <div class="gpu-chart-buttons">
+    <button type="button" data-weeks="13">3ヶ月</button>
+    <button type="button" data-weeks="26">6ヶ月</button>
+    <button type="button" data-weeks="52" class="active">1年</button>
+  </div>
+  <svg viewBox="0 0 720 260" width="100%" role="img" aria-label="価格推移グラフ"></svg>
+  <p class="gpu-chart-note"></p>
+</div>
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  var weekly = {{ $data.weekly | jsonify | safeJS }};
+  var svg = root.querySelector("svg");
+  var note = root.querySelector(".gpu-chart-note");
+  function draw(weeks) {
+    var rows = weekly.slice(-weeks);
+    if (!rows.length) { note.textContent = "データがありません"; return; }
+    var prices = rows.map(function (r) { return r.median; });
+    var min = Math.min.apply(null, prices), max = Math.max.apply(null, prices);
+    var pad = (max - min) * 0.1 || 1000; min -= pad; max += pad;
+    var W = 720, H = 260, L = 70, R = 16, T = 16, B = 34;
+    function x(i) { return L + (W - L - R) * (rows.length === 1 ? 0 : i / (rows.length - 1)); }
+    function y(p) { return T + (H - T - B) * (1 - (p - min) / (max - min)); }
+    var pts = rows.map(function (r, i) { return x(i).toFixed(1) + "," + y(r.median).toFixed(1); }).join(" ");
+    svg.innerHTML =
+      '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#999"/>' +
+      '<text x="4" y="' + (y(max - pad) + 4) + '" font-size="12">' + Math.round(max - pad).toLocaleString() + '円</text>' +
+      '<text x="4" y="' + (y(min + pad) + 4) + '" font-size="12">' + Math.round(min + pad).toLocaleString() + '円</text>' +
+      '<polyline fill="none" stroke="#2563eb" stroke-width="2" points="' + pts + '"/>' +
+      '<text x="' + L + '" y="' + (H - 10) + '" font-size="12">' + rows[0].date + '</text>' +
+      '<text x="' + (W - R - 80) + '" y="' + (H - 10) + '" font-size="12">' + rows[rows.length - 1].date + '</text>';
+    note.textContent = rows[0].date + "〜" + rows[rows.length - 1].date + "（" + rows.length + "週分）中央値の推移";
+  }
+  root.querySelectorAll("button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      root.querySelectorAll("button").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      draw(parseInt(btn.dataset.weeks, 10));
+    });
+  });
+  draw(52);
+})();
+</script>

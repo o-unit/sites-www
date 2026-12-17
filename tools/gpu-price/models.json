@@ -1,0 +1,692 @@
+[
+  {
+    "id": "GPU-001",
+    "maker": "NVIDIA",
+    "series": "RTX 20",
+    "chip": "RTX 2060",
+    "vram_gb": 6,
+    "slug": "rtx-2060-6gb",
+    "memory": "GDDR6",
+    "year": 2019
+  },
+  {
+    "id": "GPU-002",
+    "maker": "NVIDIA",
+    "series": "RTX 20",
+    "chip": "RTX 2060",
+    "vram_gb": 12,
+    "slug": "rtx-2060-12gb",
+    "memory": "GDDR6",
+    "year": 2021
+  },
+  {
+    "id": "GPU-003",
+    "maker": "NVIDIA",
+    "series": "RTX 20",
+    "chip": "RTX 2060 SUPER",
+    "vram_gb": 8,
+    "slug": "rtx-2060-super-8gb",
+    "memory": "GDDR6",
+    "year": 2019
+  },
+  {
+    "id": "GPU-004",
+    "maker": "NVIDIA",
+    "series": "RTX 20",
+    "chip": "RTX 2070",
+    "vram_gb": 8,
+    "slug": "rtx-2070-8gb",
+    "memory": "GDDR6",
+    "year": 2018
+  },
+  {
+    "id": "GPU-005",
+    "maker": "NVIDIA",
+    "series": "RTX 20",
+    "chip": "RTX 2070 SUPER",
+    "vram_gb": 8,
+    "slug": "rtx-2070-super-8gb",
+    "memory": "GDDR6",
+    "year": 2019
+  },
+  {
+    "id": "GPU-006",
+    "maker": "NVIDIA",
+    "series": "RTX 20",
+    "chip": "RTX 2080",
+    "vram_gb": 8,
+    "slug": "rtx-2080-8gb",
+    "memory": "GDDR6",
+    "year": 2018
+  },
+  {
+    "id": "GPU-007",
+    "maker": "NVIDIA",
+    "series": "RTX 20",
+    "chip": "RTX 2080 SUPER",
+    "vram_gb": 8,
+    "slug": "rtx-2080-super-8gb",
+    "memory": "GDDR6",
+    "year": 2019
+  },
+  {
+    "id": "GPU-008",
+    "maker": "NVIDIA",
+    "series": "RTX 20",
+    "chip": "RTX 2080 Ti",
+    "vram_gb": 11,
+    "slug": "rtx-2080-ti-11gb",
+    "memory": "GDDR6",
+    "year": 2018
+  },
+  {
+    "id": "GPU-009",
+    "maker": "NVIDIA",
+    "series": "RTX 30",
+    "chip": "RTX 3050",
+    "vram_gb": 6,
+    "slug": "rtx-3050-6gb",
+    "memory": "GDDR6",
+    "year": 2024
+  },
+  {
+    "id": "GPU-010",
+    "maker": "NVIDIA",
+    "series": "RTX 30",
+    "chip": "RTX 3050",
+    "vram_gb": 8,
+    "slug": "rtx-3050-8gb",
+    "memory": "GDDR6",
+    "year": 2022
+  },
+  {
+    "id": "GPU-011",
+    "maker": "NVIDIA",
+    "series": "RTX 30",
+    "chip": "RTX 3060",
+    "vram_gb": 8,
+    "slug": "rtx-3060-8gb",
+    "memory": "GDDR6",
+    "year": 2022
+  },
+  {
+    "id": "GPU-012",
+    "maker": "NVIDIA",
+    "series": "RTX 30",
+    "chip": "RTX 3060",
+    "vram_gb": 12,
+    "slug": "rtx-3060-12gb",
+    "memory": "GDDR6",
+    "year": 2021
+  },
+  {
+    "id": "GPU-013",
+    "maker": "NVIDIA",
+    "series": "RTX 30",
+    "chip": "RTX 3060 Ti",
+    "vram_gb": 8,
+    "slug": "rtx-3060-ti-8gb",
+    "memory": "GDDR6 / GDDR6X",
+    "year": 2020
+  },
+  {
+    "id": "GPU-014",
+    "maker": "NVIDIA",
+    "series": "RTX 30",
+    "chip": "RTX 3070",
+    "vram_gb": 8,
+    "slug": "rtx-3070-8gb",
+    "memory": "GDDR6",
+    "year": 2020
+  },
+  {
+    "id": "GPU-015",
+    "maker": "NVIDIA",
+    "series": "RTX 30",
+    "chip": "RTX 3070 Ti",
+    "vram_gb": 8,
+    "slug": "rtx-3070-ti-8gb",
+    "memory": "GDDR6X",
+    "year": 2021
+  },
+  {
+    "id": "GPU-016",
+    "maker": "NVIDIA",
+    "series": "RTX 30",
+    "chip": "RTX 3080",
+    "vram_gb": 10,
+    "slug": "rtx-3080-10gb",
+    "memory": "GDDR6X",
+    "year": 2020
+  },
+  {
+    "id": "GPU-017",
+    "maker": "NVIDIA",
+    "series": "RTX 30",
+    "chip": "RTX 3080",
+    "vram_gb": 12,
+    "slug": "rtx-3080-12gb",
+    "memory": "GDDR6X",
+    "year": 2022
+  },
+  {
+    "id": "GPU-018",
+    "maker": "NVIDIA",
+    "series": "RTX 30",
+    "chip": "RTX 3080 Ti",
+    "vram_gb": 12,
+    "slug": "rtx-3080-ti-12gb",
+    "memory": "GDDR6X",
+    "year": 2021
+  },
+  {
+    "id": "GPU-019",
+    "maker": "NVIDIA",
+    "series": "RTX 30",
+    "chip": "RTX 3090",
+    "vram_gb": 24,
+    "slug": "rtx-3090-24gb",
+    "memory": "GDDR6X",
+    "year": 2020
+  },
+  {
+    "id": "GPU-020",
+    "maker": "NVIDIA",
+    "series": "RTX 30",
+    "chip": "RTX 3090 Ti",
+    "vram_gb": 24,
+    "slug": "rtx-3090-ti-24gb",
+    "memory": "GDDR6X",
+    "year": 2022
+  },
+  {
+    "id": "GPU-021",
+    "maker": "NVIDIA",
+    "series": "RTX 40",
+    "chip": "RTX 4060",
+    "vram_gb": 8,
+    "slug": "rtx-4060-8gb",
+    "memory": "GDDR6",
+    "year": 2023
+  },
+  {
+    "id": "GPU-022",
+    "maker": "NVIDIA",
+    "series": "RTX 40",
+    "chip": "RTX 4060 Ti",
+    "vram_gb": 8,
+    "slug": "rtx-4060-ti-8gb",
+    "memory": "GDDR6",
+    "year": 2023
+  },
+  {
+    "id": "GPU-023",
+    "maker": "NVIDIA",
+    "series": "RTX 40",
+    "chip": "RTX 4060 Ti",
+    "vram_gb": 16,
+    "slug": "rtx-4060-ti-16gb",
+    "memory": "GDDR6",
+    "year": 2023
+  },
+  {
+    "id": "GPU-024",
+    "maker": "NVIDIA",
+    "series": "RTX 40",
+    "chip": "RTX 4070",
+    "vram_gb": 12,
+    "slug": "rtx-4070-12gb",
+    "memory": "GDDR6X / GDDR6",
+    "year": 2023
+  },
+  {
+    "id": "GPU-025",
+    "maker": "NVIDIA",
+    "series": "RTX 40",
+    "chip": "RTX 4070 SUPER",
+    "vram_gb": 12,
+    "slug": "rtx-4070-super-12gb",
+    "memory": "GDDR6X",
+    "year": 2024
+  },
+  {
+    "id": "GPU-026",
+    "maker": "NVIDIA",
+    "series": "RTX 40",
+    "chip": "RTX 4070 Ti",
+    "vram_gb": 12,
+    "slug": "rtx-4070-ti-12gb",
+    "memory": "GDDR6X",
+    "year": 2023
+  },
+  {
+    "id": "GPU-027",
+    "maker": "NVIDIA",
+    "series": "RTX 40",
+    "chip": "RTX 4070 Ti SUPER",
+    "vram_gb": 16,
+    "slug": "rtx-4070-ti-super-16gb",
+    "memory": "GDDR6X",
+    "year": 2024
+  },
+  {
+    "id": "GPU-028",
+    "maker": "NVIDIA",
+    "series": "RTX 40",
+    "chip": "RTX 4080",
+    "vram_gb": 16,
+    "slug": "rtx-4080-16gb",
+    "memory": "GDDR6X",
+    "year": 2022
+  },
+  {
+    "id": "GPU-029",
+    "maker": "NVIDIA",
+    "series": "RTX 40",
+    "chip": "RTX 4080 SUPER",
+    "vram_gb": 16,
+    "slug": "rtx-4080-super-16gb",
+    "memory": "GDDR6X",
+    "year": 2024
+  },
+  {
+    "id": "GPU-030",
+    "maker": "NVIDIA",
+    "series": "RTX 40",
+    "chip": "RTX 4090",
+    "vram_gb": 24,
+    "slug": "rtx-4090-24gb",
+    "memory": "GDDR6X",
+    "year": 2022
+  },
+  {
+    "id": "GPU-031",
+    "maker": "NVIDIA",
+    "series": "RTX 50",
+    "chip": "RTX 5050",
+    "vram_gb": 8,
+    "slug": "rtx-5050-8gb",
+    "memory": "GDDR6",
+    "year": 2025
+  },
+  {
+    "id": "GPU-032",
+    "maker": "NVIDIA",
+    "series": "RTX 50",
+    "chip": "RTX 5060",
+    "vram_gb": 8,
+    "slug": "rtx-5060-8gb",
+    "memory": "GDDR7",
+    "year": 2025
+  },
+  {
+    "id": "GPU-033",
+    "maker": "NVIDIA",
+    "series": "RTX 50",
+    "chip": "RTX 5060 Ti",
+    "vram_gb": 8,
+    "slug": "rtx-5060-ti-8gb",
+    "memory": "GDDR7",
+    "year": 2025
+  },
+  {
+    "id": "GPU-034",
+    "maker": "NVIDIA",
+    "series": "RTX 50",
+    "chip": "RTX 5060 Ti",
+    "vram_gb": 16,
+    "slug": "rtx-5060-ti-16gb",
+    "memory": "GDDR7",
+    "year": 2025
+  },
+  {
+    "id": "GPU-035",
+    "maker": "NVIDIA",
+    "series": "RTX 50",
+    "chip": "RTX 5070",
+    "vram_gb": 12,
+    "slug": "rtx-5070-12gb",
+    "memory": "GDDR7",
+    "year": 2025
+  },
+  {
+    "id": "GPU-036",
+    "maker": "NVIDIA",
+    "series": "RTX 50",
+    "chip": "RTX 5070 Ti",
+    "vram_gb": 16,
+    "slug": "rtx-5070-ti-16gb",
+    "memory": "GDDR7",
+    "year": 2025
+  },
+  {
+    "id": "GPU-037",
+    "maker": "NVIDIA",
+    "series": "RTX 50",
+    "chip": "RTX 5080",
+    "vram_gb": 16,
+    "slug": "rtx-5080-16gb",
+    "memory": "GDDR7",
+    "year": 2025
+  },
+  {
+    "id": "GPU-038",
+    "maker": "NVIDIA",
+    "series": "RTX 50",
+    "chip": "RTX 5090",
+    "vram_gb": 32,
+    "slug": "rtx-5090-32gb",
+    "memory": "GDDR7",
+    "year": 2025
+  },
+  {
+    "id": "GPU-039",
+    "maker": "AMD",
+    "series": "RX 5000",
+    "chip": "RX 5500 XT",
+    "vram_gb": 4,
+    "slug": "rx-5500-xt-4gb",
+    "memory": "GDDR6",
+    "year": 2019
+  },
+  {
+    "id": "GPU-040",
+    "maker": "AMD",
+    "series": "RX 5000",
+    "chip": "RX 5500 XT",
+    "vram_gb": 8,
+    "slug": "rx-5500-xt-8gb",
+    "memory": "GDDR6",
+    "year": 2019
+  },
+  {
+    "id": "GPU-041",
+    "maker": "AMD",
+    "series": "RX 5000",
+    "chip": "RX 5600 XT",
+    "vram_gb": 6,
+    "slug": "rx-5600-xt-6gb",
+    "memory": "GDDR6",
+    "year": 2020
+  },
+  {
+    "id": "GPU-042",
+    "maker": "AMD",
+    "series": "RX 5000",
+    "chip": "RX 5700",
+    "vram_gb": 8,
+    "slug": "rx-5700-8gb",
+    "memory": "GDDR6",
+    "year": 2019
+  },
+  {
+    "id": "GPU-043",
+    "maker": "AMD",
+    "series": "RX 5000",
+    "chip": "RX 5700 XT",
+    "vram_gb": 8,
+    "slug": "rx-5700-xt-8gb",
+    "memory": "GDDR6",
+    "year": 2019
+  },
+  {
+    "id": "GPU-044",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6400",
+    "vram_gb": 4,
+    "slug": "rx-6400-4gb",
+    "memory": "GDDR6",
+    "year": 2022
+  },
+  {
+    "id": "GPU-045",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6500 XT",
+    "vram_gb": 4,
+    "slug": "rx-6500-xt-4gb",
+    "memory": "GDDR6",
+    "year": 2022
+  },
+  {
+    "id": "GPU-046",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6600",
+    "vram_gb": 8,
+    "slug": "rx-6600-8gb",
+    "memory": "GDDR6",
+    "year": 2021
+  },
+  {
+    "id": "GPU-047",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6600 XT",
+    "vram_gb": 8,
+    "slug": "rx-6600-xt-8gb",
+    "memory": "GDDR6",
+    "year": 2021
+  },
+  {
+    "id": "GPU-048",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6650 XT",
+    "vram_gb": 8,
+    "slug": "rx-6650-xt-8gb",
+    "memory": "GDDR6",
+    "year": 2022
+  },
+  {
+    "id": "GPU-049",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6700",
+    "vram_gb": 10,
+    "slug": "rx-6700-10gb",
+    "memory": "GDDR6",
+    "year": 2022
+  },
+  {
+    "id": "GPU-050",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6700 XT",
+    "vram_gb": 12,
+    "slug": "rx-6700-xt-12gb",
+    "memory": "GDDR6",
+    "year": 2021
+  },
+  {
+    "id": "GPU-051",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6750 GRE",
+    "vram_gb": 10,
+    "slug": "rx-6750-gre-10gb",
+    "memory": "GDDR6",
+    "year": 2023
+  },
+  {
+    "id": "GPU-052",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6750 GRE",
+    "vram_gb": 12,
+    "slug": "rx-6750-gre-12gb",
+    "memory": "GDDR6",
+    "year": 2023
+  },
+  {
+    "id": "GPU-053",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6750 XT",
+    "vram_gb": 12,
+    "slug": "rx-6750-xt-12gb",
+    "memory": "GDDR6",
+    "year": 2022
+  },
+  {
+    "id": "GPU-054",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6800",
+    "vram_gb": 16,
+    "slug": "rx-6800-16gb",
+    "memory": "GDDR6",
+    "year": 2020
+  },
+  {
+    "id": "GPU-055",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6800 XT",
+    "vram_gb": 16,
+    "slug": "rx-6800-xt-16gb",
+    "memory": "GDDR6",
+    "year": 2020
+  },
+  {
+    "id": "GPU-056",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6900 XT",
+    "vram_gb": 16,
+    "slug": "rx-6900-xt-16gb",
+    "memory": "GDDR6",
+    "year": 2020
+  },
+  {
+    "id": "GPU-057",
+    "maker": "AMD",
+    "series": "RX 6000",
+    "chip": "RX 6950 XT",
+    "vram_gb": 16,
+    "slug": "rx-6950-xt-16gb",
+    "memory": "GDDR6",
+    "year": 2022
+  },
+  {
+    "id": "GPU-058",
+    "maker": "AMD",
+    "series": "RX 7000",
+    "chip": "RX 7600",
+    "vram_gb": 8,
+    "slug": "rx-7600-8gb",
+    "memory": "GDDR6",
+    "year": 2023
+  },
+  {
+    "id": "GPU-059",
+    "maker": "AMD",
+    "series": "RX 7000",
+    "chip": "RX 7600 XT",
+    "vram_gb": 16,
+    "slug": "rx-7600-xt-16gb",
+    "memory": "GDDR6",
+    "year": 2024
+  },
+  {
+    "id": "GPU-060",
+    "maker": "AMD",
+    "series": "RX 7000",
+    "chip": "RX 7700 XT",
+    "vram_gb": 12,
+    "slug": "rx-7700-xt-12gb",
+    "memory": "GDDR6",
+    "year": 2023
+  },
+  {
+    "id": "GPU-061",
+    "maker": "AMD",
+    "series": "RX 7000",
+    "chip": "RX 7800 XT",
+    "vram_gb": 16,
+    "slug": "rx-7800-xt-16gb",
+    "memory": "GDDR6",
+    "year": 2023
+  },
+  {
+    "id": "GPU-062",
+    "maker": "AMD",
+    "series": "RX 7000",
+    "chip": "RX 7900 GRE",
+    "vram_gb": 16,
+    "slug": "rx-7900-gre-16gb",
+    "memory": "GDDR6",
+    "year": 2023
+  },
+  {
+    "id": "GPU-063",
+    "maker": "AMD",
+    "series": "RX 7000",
+    "chip": "RX 7900 XT",
+    "vram_gb": 20,
+    "slug": "rx-7900-xt-20gb",
+    "memory": "GDDR6",
+    "year": 2022
+  },
+  {
+    "id": "GPU-064",
+    "maker": "AMD",
+    "series": "RX 7000",
+    "chip": "RX 7900 XTX",
+    "vram_gb": 24,
+    "slug": "rx-7900-xtx-24gb",
+    "memory": "GDDR6",
+    "year": 2022
+  },
+  {
+    "id": "GPU-065",
+    "maker": "AMD",
+    "series": "RX 9000",
+    "chip": "RX 9060 XT",
+    "vram_gb": 8,
+    "slug": "rx-9060-xt-8gb",
+    "memory": "GDDR6",
+    "year": 2025
+  },
+  {
+    "id": "GPU-066",
+    "maker": "AMD",
+    "series": "RX 9000",
+    "chip": "RX 9060 XT",
+    "vram_gb": 16,
+    "slug": "rx-9060-xt-16gb",
+    "memory": "GDDR6",
+    "year": 2025
+  },
+  {
+    "id": "GPU-067",
+    "maker": "AMD",
+    "series": "RX 9000",
+    "chip": "RX 9070",
+    "vram_gb": 16,
+    "slug": "rx-9070-16gb",
+    "memory": "GDDR6",
+    "year": 2025
+  },
+  {
+    "id": "GPU-068",
+    "maker": "AMD",
+    "series": "RX 9000",
+    "chip": "RX 9070 GRE",
+    "vram_gb": 12,
+    "slug": "rx-9070-gre-12gb",
+    "memory": "GDDR6",
+    "year": 2025
+  },
+  {
+    "id": "GPU-069",
+    "maker": "AMD",
+    "series": "RX 9000",
+    "chip": "RX 9070 XT",
+    "vram_gb": 16,
+    "slug": "rx-9070-xt-16gb",
+    "memory": "GDDR6",
+    "year": 2025
+  }
+]

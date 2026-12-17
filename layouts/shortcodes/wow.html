@@ -1,0 +1,9 @@
+{{- $dir := .Get "dir" -}}
+{{- $pct := .Get "pct" -}}
+{{- if eq $dir "down" -}}
+<span style="color:#2563eb">▼ {{ $pct }}</span>
+{{- else if eq $dir "up" -}}
+<span style="color:#dc2626">▲ {{ $pct }}</span>
+{{- else -}}
+<span>±0.0%</span>
+{{- end -}}

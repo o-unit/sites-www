@@ -10,5 +10,12 @@ themes/
 .DS_Store
 .vscode/
 
+# Python
+.venv/
+__pycache__/
+*.pyc
+.gpu-price.lock
+*.csv.bak
+
 # Go modules (テーマ取得用)
 go.sum
