@@ -1,0 +1,9 @@
+{{- /* 先週比3段 (最高値/中央値/最安値): {{< wow-stack "down" "2.8%" "up" "1.0%" "none" "-" >}} */ -}}
+{{- range $i := seq 0 2 -}}
+{{- if $i }}<br>{{ end -}}
+{{- $dir := index $.Params (mul $i 2) -}}
+{{- $pct := index $.Params (add (mul $i 2) 1) -}}
+{{- if eq $dir "down" }}<span style="color:#2563eb">▼{{ $pct }}</span>
+{{- else if eq $dir "up" }}<span style="color:#dc2626">▲{{ $pct }}</span>
+{{- else }}{{ $pct }}{{ end -}}
+{{- end -}}

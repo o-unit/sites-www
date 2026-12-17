@@ -74,6 +74,8 @@ class Aggregate:
     median_price: int | None
     max_price: int | None
     wow: float | None = None  # 中央値の前週比 (例: -0.028 = -2.8%)
+    wow_min: float | None = None
+    wow_max: float | None = None
 
 
 def load_models(path: Path = HERE / "models.json") -> list[Model]:
@@ -151,23 +153,34 @@ def read_history(path: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def previous_medians(history: list[dict], before_week: str) -> dict[str, int]:
-    """before_week より前の直近週の、全店中央値を slug -> price で返す。"""
+def previous_medians(history: list[dict], before_week: str) -> dict[str, dict]:
+    """before_week より前の直近週の、全店 min/median/max を slug -> dict で返す。"""
     weeks = sorted({r["week"] for r in history if r["week"] < before_week})
     if not weeks:
         return {}
     prev = weeks[-1]
-    return {r["slug"]: int(r["median_price"]) for r in history
-            if r["week"] == prev and r["shop"] == "all" and r["median_price"]}
+    out = {}
+    for r in history:
+        if r["week"] == prev and r["shop"] == "all":
+            out[r["slug"]] = {
+                k: int(r[f"{k}_price"]) if r[f"{k}_price"] else None
+                for k in ("min", "median", "max")}
+    return out
 
 
-def apply_wow(aggregates: list[Aggregate], prev: dict[str, int]) -> None:
+def apply_wow(aggregates: list[Aggregate], prev: dict[str, dict]) -> None:
     for agg in aggregates:
-        if agg.shop != "all" or agg.median_price is None:
+        if agg.shop != "all":
             continue
         p = prev.get(agg.model.slug)
-        if p:
-            agg.wow = agg.median_price / p - 1
+        if not p:
+            continue
+        if agg.median_price and p["median"]:
+            agg.wow = agg.median_price / p["median"] - 1
+        if agg.min_price and p["min"]:
+            agg.wow_min = agg.min_price / p["min"] - 1
+        if agg.max_price and p["max"]:
+            agg.wow_max = agg.max_price / p["max"] - 1
 
 
 def append_history(path: Path, week: str, aggregates: list[Aggregate],
@@ -233,6 +246,41 @@ def front_matter(title: str, day: date, tags: list[str], draft: bool,
     return "\n".join(lines) + "\n"
 
 
+def wow_stack(a: Aggregate) -> str:
+    """先週比を最高値/中央値/最安値の順に3段で表示する。"""
+    parts = []
+    for wow in (a.wow_max, a.wow, a.wow_min):
+        if wow is None:
+            parts += ['"none"', '"-"']
+        elif abs(wow) < 0.0005:
+            parts += ['"none"', '"±0.0%"']
+        else:
+            direction = "down" if wow < 0 else "up"
+            parts += [f'"{direction}"', f'"{abs(wow) * 100:.1f}%"']
+    return "{{< wow-stack " + " ".join(parts) + " >}}"
+
+
+def shops_present(aggregates: list[Aggregate]) -> list[str]:
+    """実際に集計した店舗 (allを除く) を表示順で返す。"""
+    present = {a.shop for a in aggregates if a.shop != "all" and a.count > 0}
+    return [shop for shop in ("dospara", "sofmap", "pc-koubou") if shop in present]
+
+
+def shop_names(aggregates: list[Aggregate]) -> str:
+    names = "・".join(SHOPS[shop]["name"] for shop in shops_present(aggregates))
+    return names or "中古販売店"
+
+
+def warranty_text(aggregates: list[Aggregate]) -> str:
+    parts = []
+    for shop in shops_present(aggregates):
+        name = SHOPS[shop]["name"].removesuffix("中古")
+        warranty = SHOPS[shop]["warranty"]
+        parts.append(f"{name}は確認範囲で明記なし" if warranty == "明記なし"
+                     else f"{name}{warranty}")
+    return "、".join(parts) or "店舗により異なります"
+
+
 def render_index(aggregates: list[Aggregate], models: list[Model],
                  day: date, draft: bool) -> str:
     all_agg = sorted([a for a in aggregates if a.shop == "all" and a.count > 0],
@@ -240,19 +288,22 @@ def render_index(aggregates: list[Aggregate], models: list[Model],
     total = sum(a.count for a in all_agg)
     out = [front_matter("中古グラフィックボード相場", day,
                         ["中古GPU", "価格調査"], draft,
-                        "ドスパラ中古・ソフマップ中古・パソコン工房中古の中古グラフィックボード価格を、モデルごとに集計した相場一覧。")]
-    out.append("\nドスパラ中古・ソフマップ中古・パソコン工房中古の掲載価格を全店まとめて、GPUモデルごとに集計しています。店舗別の内訳は各モデルページをご覧ください。\n")
+                        f"{shop_names(aggregates)}の中古グラフィックボード価格を、モデルごとに集計した相場一覧。")]
+    out.append("\n{{< gpu-table-style >}}")
+    out.append(f"\n{shop_names(aggregates)}の掲載価格を全店まとめて、GPUモデルごとに集計しています。店舗別の内訳は各モデルページをご覧ください。\n")
     out.append(f"- 最終更新: {day.year}年{day.month}月{day.day}日")
     out.append(f"- 対象: GeForce RTX 20系以降、Radeon RX 5000系以降（在庫のあった{len(all_agg)}モデル / 全{len(models)}モデル、合計{total:,}点）")
     out.append("- 条件: 在庫あり、ジャンク・訳あり除外、税込価格")
     out.append("- 先週比は中央値の前週比です。安くなったら青、高くなったら赤で表示します\n")
-    out.append("| モデル | VRAM | 件数 | 最安値 | 中央値 | 先週比 | 最高値 |")
-    out.append("|---|---:|---:|---:|---:|---:|---:|")
+    out.append('| モデル | VRAM | 件数 | {{< stack "最高値" "中央値" "最安値" >}} | 先週比 |')
+    out.append("|---|---:|---:|---:|---:|")
     for a in all_agg:
+        prices = (f'{{{{< stack "{yen(a.max_price)}" "{yen(a.median_price)}" '
+                  f'"{yen(a.min_price)}" >}}}}')
         out.append(f'| [{a.model.chip}]({{{{< ref "gpu/{a.model.slug}.md" >}}}}) '
-                   f"| {a.model.vram_gb}GB | {a.count} | {yen(a.min_price)} "
-                   f"| {yen(a.median_price)} | {wow_cell(a.wow)} | {yen(a.max_price)} |")
-    out.append("\n保証期間はドスパラ3ヶ月、パソコン工房1ヶ月、ソフマップは確認範囲で明記なしです。最安値の店舗はモデルページで確認できます。")
+                   f"| {a.model.vram_gb}GB | {a.count} | {prices} "
+                   f"| {wow_stack(a)} |")
+    out.append(f"\n保証期間は{warranty_text(aggregates)}です。最安値の店舗はモデルページで確認できます。")
     return "\n".join(out) + "\n"
 
 
@@ -261,6 +312,7 @@ def render_model_page(model: Model, aggregates: list[Aggregate],
     mine = {a.shop: a for a in aggregates if a.model.slug == model.slug}
     out = [front_matter(f"{model.label} 中古相場", day,
                         ["中古GPU", model.chip], draft, list_never=True)]
+    out.append("\n{{< gpu-table-style >}}")
     out.append(f"\n## 現在の相場（{day.year}年{day.month}月{day.day}日）\n")
     out.append("| 店舗 | 件数 | 最安値 | 中央値 | 保証 |")
     out.append("|---|---:|---:|---:|---|")
@@ -298,9 +350,10 @@ def render_report(aggregates: list[Aggregate], models: list[Model],
     top_count = sorted(all_agg, key=lambda a: -a.count)[:3]
     out = [front_matter(f"中古GPU相場 週次レポート {day.year}年{day.month}月{day.day}日",
                         day, ["中古GPU", "週次レポート"], draft)]
+    out.append("\n{{< gpu-table-style >}}")
     out.append('\n今週の中古グラフィックボード相場の動きをまとめます。最新の相場一覧は[相場一覧ページ]({{< ref "gpu/_index.md" >}})をご覧ください。\n')
     out.append("## 今週の概要\n")
-    out.append(f"- 調査対象: ドスパラ中古・ソフマップ中古・パソコン工房中古、合計{total:,}点")
+    out.append(f"- 調査対象: {shop_names(aggregates)}、合計{total:,}点")
     out.append(f"- 在庫があったモデル: {len(all_agg)}モデル / 全{len(models)}モデル")
     out.append("- 件数が多かったモデル: " + "、".join(
         f"{a.model.label}（{a.count}点）" for a in top_count))
@@ -315,7 +368,7 @@ def render_report(aggregates: list[Aggregate], models: list[Model],
             out.append(f"| {a.model.chip} | {a.model.vram_gb}GB "
                        f"| {yen(a.median_price)} | {wow_cell(a.wow)} | {a.count} |")
     out.append("\n## 調査条件\n")
-    out.append("在庫あり、ジャンク・訳あり除外、税込価格。保証期間はドスパラ3ヶ月、パソコン工房1ヶ月、ソフマップは確認範囲で明記なしです。")
+    out.append(f"在庫あり、ジャンク・訳あり除外、税込価格。保証期間は{warranty_text(aggregates)}です。")
     return "\n".join(out) + "\n"
 
 
@@ -437,6 +490,9 @@ def recover_history(repo: Path, models: list[Model], day: date) -> int:
     # 相場一覧から全店最高値を拾う
     index_text = (repo / "content/gpu/_index.md").read_text(encoding="utf-8")
     max_by_slug: dict[str, int] = {}
+    for m in re.finditer(r'ref "gpu/([a-z0-9-]+)\.md".*?stack "([\d,]+)円"',
+                         index_text):
+        max_by_slug[m.group(1)] = int(m.group(2).replace(",", ""))
     for m in re.finditer(r'ref "gpu/([a-z0-9-]+)\.md".*?\| ([\d,]+)円 \|\s*$',
                          index_text, re.M):
         max_by_slug[m.group(1)] = int(m.group(2).replace(",", ""))
