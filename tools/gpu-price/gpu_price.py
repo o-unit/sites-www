@@ -234,20 +234,41 @@ def yen(v: int | None) -> str:
 
 
 def front_matter(title: str, day: date, tags: list[str], draft: bool,
-                 description: str = "", list_never: bool = False) -> str:
+                 description: str = "", list_never: bool = False,
+                 created: str | None = None,
+                 modified: datetime | None = None) -> str:
+    """date は作成日時 (既存ページは保持)、lastmod は生成日時。
+
+    未来日時を入れると Hugo が未来記事として除外するので、
+    生成日時は実際の現在時刻を使う。
+    """
+    now = modified or datetime.now(JST)
+    created_text = created or now.isoformat(timespec="seconds")
+    if created_text > now.isoformat(timespec="seconds"):
+        # 未来の作成日時 (正午固定だった頃の生成分など) は現在時刻に丸める。
+        # そのままだと Hugo が未来記事として除外してしまう
+        created_text = now.isoformat(timespec="seconds")
     lines = ["+++", f'title = "{title}"',
-             f"date = {day.isoformat()}T12:00:00+09:00",
+             f"date = {created_text}",
+             f"lastmod = {now.isoformat(timespec='seconds')}",
              f"draft = {'true' if draft else 'false'}",
              'categories = ["gpu"]',
              "tags = [" + ", ".join(f'"{t}"' for t in tags) + "]"]
     if description:
         lines.append(f'description = "{description}"')
     if list_never:
-        # 新着記事などの一覧コレクションに載せない (ページ自体は生成される)
         lines.append("[build]")
         lines.append('list = "never"')
     lines.append("+++")
     return "\n".join(lines) + "\n"
+
+
+def existing_created(path: Path) -> str | None:
+    """既存mdの front matter から date (作成日時) を取り出す。"""
+    if not path.exists():
+        return None
+    m = re.search(r"^date\s*=\s*(\S+)", path.read_text(encoding="utf-8"), re.M)
+    return m.group(1) if m else None
 
 
 def wow_stack(a: Aggregate) -> str:
@@ -286,13 +307,15 @@ def warranty_text(aggregates: list[Aggregate]) -> str:
 
 
 def render_index(aggregates: list[Aggregate], models: list[Model],
-                 day: date, draft: bool) -> str:
+                 day: date, draft: bool, created: str | None = None,
+                 modified: datetime | None = None) -> str:
     all_agg = sorted([a for a in aggregates if a.shop == "all" and a.count > 0],
                      key=lambda a: sort_key(a.model))
     total = sum(a.count for a in all_agg)
     out = [front_matter("中古グラフィックボード相場", day,
                         ["中古GPU", "価格調査"], draft,
-                        f"{shop_names(aggregates)}の中古グラフィックボード価格を、モデルごとに集計した相場一覧。")]
+                        f"{shop_names(aggregates)}の中古グラフィックボード価格を、モデルごとに集計した相場一覧。",
+                        created=created, modified=modified)]
     out.append("\n{{< gpu-table-style >}}")
     out.append(f"\n{shop_names(aggregates)}の掲載価格を全店まとめて、GPUモデルごとに集計しています。店舗別の内訳は各モデルページをご覧ください。\n")
     out.append(f"- 最終更新: {day.year}年{day.month}月{day.day}日")
@@ -312,10 +335,13 @@ def render_index(aggregates: list[Aggregate], models: list[Model],
 
 
 def render_model_page(model: Model, aggregates: list[Aggregate],
-                      history: list[dict], day: date, draft: bool) -> str:
+                      history: list[dict], day: date, draft: bool,
+                      created: str | None = None,
+                      modified: datetime | None = None) -> str:
     mine = {a.shop: a for a in aggregates if a.model.slug == model.slug}
     out = [front_matter(f"{model.label} 中古相場", day,
-                        ["中古GPU", model.chip], draft, list_never=True)]
+                        ["中古GPU", model.chip], draft, list_never=True,
+                        created=created, modified=modified)]
     out.append("\n{{< gpu-table-style >}}")
     out.append(f"\n## 現在の相場（{day.year}年{day.month}月{day.day}日）\n")
     out.append("| 店舗 | 件数 | 最安値 | 中央値 | 保証 |")
@@ -348,7 +374,8 @@ def render_model_page(model: Model, aggregates: list[Aggregate],
 
 
 def render_report(aggregates: list[Aggregate], models: list[Model],
-                  day: date, draft: bool) -> str:
+                  day: date, draft: bool, created: str | None = None,
+                  modified: datetime | None = None) -> str:
     all_agg = [a for a in aggregates if a.shop == "all" and a.count > 0]
     total = sum(a.count for a in all_agg)
     with_wow = [a for a in all_agg if a.wow is not None]
@@ -356,7 +383,8 @@ def render_report(aggregates: list[Aggregate], models: list[Model],
     up = sorted(with_wow, key=lambda a: -a.wow)[:5]
     top_count = sorted(all_agg, key=lambda a: -a.count)[:3]
     out = [front_matter(f"中古GPU相場 週次レポート {day.year}年{day.month}月{day.day}日",
-                        day, ["中古GPU", "週次レポート"], draft)]
+                        day, ["中古GPU", "週次レポート"], draft,
+                        created=created, modified=modified)]
     out.append("\n{{< gpu-table-style >}}")
     out.append('\n今週の中古グラフィックボード相場の動きをまとめます。最新の相場一覧は[相場一覧ページ]({{< ref "gpu/_index.md" >}})をご覧ください。\n')
     out.append("## 今週の概要\n")
@@ -533,6 +561,35 @@ def recover_history(repo: Path, models: list[Model], day: date) -> int:
     return 0
 
 
+
+def write_pages(repo: Path, aggregates: list[Aggregate], models: list[Model],
+                history: list[dict], day: date, draft: bool) -> None:
+    """全ページを書き出す。既存ページの作成日時 (date) は保持し、
+    更新日時 (lastmod) だけ生成日時にする。"""
+    gpu_dir = repo / "content/gpu"
+    (gpu_dir / "report").mkdir(parents=True, exist_ok=True)
+    (repo / "data/gpu").mkdir(parents=True, exist_ok=True)
+    now = datetime.now(JST)
+    index_path = gpu_dir / "_index.md"
+    index_path.write_text(
+        render_index(aggregates, models, day, draft,
+                     created=existing_created(index_path), modified=now),
+        encoding="utf-8")
+    for model in models:
+        page_path = gpu_dir / f"{model.slug}.md"
+        page_path.write_text(
+            render_model_page(model, aggregates, history, day, draft,
+                              created=existing_created(page_path), modified=now),
+            encoding="utf-8")
+        (repo / f"data/gpu/{model.slug}.json").write_text(
+            json.dumps(chart_data(model, history), ensure_ascii=False,
+                       indent=2) + "\n", encoding="utf-8")
+    report_path = gpu_dir / f"report/{day.isoformat()}.md"
+    report_path.write_text(
+        render_report(aggregates, models, day, draft,
+                      created=existing_created(report_path), modified=now),
+        encoding="utf-8")
+
 # ---------- main ----------
 
 def collect(args) -> list[Aggregate]:
@@ -619,20 +676,7 @@ def main(argv: list[str] | None = None) -> int:
                 median_price=int(r["median_price"]) if r["median_price"] else None,
                 max_price=int(r["max_price"]) if r["max_price"] else None))
         apply_wow(aggregates, previous_medians(history, week))
-        gpu_dir = repo / "content/gpu"
-        (gpu_dir / "report").mkdir(parents=True, exist_ok=True)
-        (repo / "data/gpu").mkdir(parents=True, exist_ok=True)
-        (gpu_dir / "_index.md").write_text(
-            render_index(aggregates, models, day, args.draft), encoding="utf-8")
-        for model in models:
-            (gpu_dir / f"{model.slug}.md").write_text(
-                render_model_page(model, aggregates, history, day, args.draft),
-                encoding="utf-8")
-            (repo / f"data/gpu/{model.slug}.json").write_text(
-                json.dumps(chart_data(model, history), ensure_ascii=False,
-                           indent=2) + "\n", encoding="utf-8")
-        (gpu_dir / f"report/{week}.md").write_text(
-            render_report(aggregates, models, day, args.draft), encoding="utf-8")
+        write_pages(repo, aggregates, models, history, day, args.draft)
         logging.info("再生成完了 (取得なし): %s 分", week)
         return 0
 
@@ -662,20 +706,7 @@ def main(argv: list[str] | None = None) -> int:
     append_history(history_path, week, aggregates, models, force=args.force)
     history = read_history(history_path)
 
-    gpu_dir = repo / "content/gpu"
-    (gpu_dir / "report").mkdir(parents=True, exist_ok=True)
-    (repo / "data/gpu").mkdir(parents=True, exist_ok=True)
-    (gpu_dir / "_index.md").write_text(
-        render_index(aggregates, models, day, args.draft), encoding="utf-8")
-    for model in models:
-        (gpu_dir / f"{model.slug}.md").write_text(
-            render_model_page(model, aggregates, history, day, args.draft),
-            encoding="utf-8")
-        (repo / f"data/gpu/{model.slug}.json").write_text(
-            json.dumps(chart_data(model, history), ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8")
-    (gpu_dir / f"report/{week}.md").write_text(
-        render_report(aggregates, models, day, args.draft), encoding="utf-8")
+    write_pages(repo, aggregates, models, history, day, args.draft)
     logging.info("生成完了: content/gpu/_index.md, モデル別%dページ, report/%s.md",
                  len(models), week)
 
