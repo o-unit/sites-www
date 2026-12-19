@@ -2,12 +2,6 @@
   "model": "RTX 3080 Ti 12GB",
   "weekly": [
     {
-      "date": "2026-12-17",
-      "median": 85900,
-      "min": 67900,
-      "count": 10
-    },
-    {
       "date": "2026-12-19",
       "median": 85900,
       "min": 81900,

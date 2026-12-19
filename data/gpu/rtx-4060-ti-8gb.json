@@ -2,12 +2,6 @@
   "model": "RTX 4060 Ti 8GB",
   "weekly": [
     {
-      "date": "2026-12-17",
-      "median": 64900,
-      "min": 51900,
-      "count": 76
-    },
-    {
       "date": "2026-12-19",
       "median": 64900,
       "min": 59980,

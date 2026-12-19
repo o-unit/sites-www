@@ -2,12 +2,6 @@
   "model": "RTX 3060 Ti 8GB",
   "weekly": [
     {
-      "date": "2026-12-17",
-      "median": 42900,
-      "min": 38980,
-      "count": 204
-    },
-    {
       "date": "2026-12-19",
       "median": 42900,
       "min": 39980,

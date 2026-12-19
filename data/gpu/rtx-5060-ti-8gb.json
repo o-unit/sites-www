@@ -2,12 +2,6 @@
   "model": "RTX 5060 Ti 8GB",
   "weekly": [
     {
-      "date": "2026-12-17",
-      "median": 89900,
-      "min": 85900,
-      "count": 22
-    },
-    {
       "date": "2026-12-19",
       "median": 89900,
       "min": 84980,

@@ -1,7 +1,7 @@
 +++
 title = "中古グラフィックボード相場"
 date = 2026-12-19T11:04:08+09:00
-lastmod = 2026-12-19T11:04:08+09:00
+lastmod = 2026-12-19T11:33:16+09:00
 draft = false
 categories = ["gpu"]
 tags = ["中古GPU", "価格調査"]
@@ -20,51 +20,51 @@ description = "ドスパラ中古・パソコン工房中古の中古グラフ�
 
 | モデル | VRAM | 件数 | {{< stack "最高値" "中央値" "最安値" >}} | 先週比 |
 |---|---:|---:|---:|---:|
-| [RTX 5080]({{< ref "gpu/rtx-5080-16gb.md" >}}) | 16GB | 7 | {{< stack "299,981円" "279,900円" "279,900円" >}} | {{< wow-stack "none" "±0.0%" "down" "2.4%" "none" "±0.0%" >}} |
-| [RTX 5070 Ti]({{< ref "gpu/rtx-5070-ti-16gb.md" >}}) | 16GB | 3 | {{< stack "239,800円" "219,901円" "199,980円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "down" "9.1%" >}} |
-| [RTX 5070]({{< ref "gpu/rtx-5070-12gb.md" >}}) | 12GB | 29 | {{< stack "144,980円" "134,900円" "128,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RTX 5060 Ti]({{< ref "gpu/rtx-5060-ti-16gb.md" >}}) | 16GB | 1 | {{< stack "124,900円" "124,900円" "124,900円" >}} | {{< wow-stack "none" "±0.0%" "up" "4.2%" "up" "4.2%" >}} |
-| [RTX 5060 Ti]({{< ref "gpu/rtx-5060-ti-8gb.md" >}}) | 8GB | 22 | {{< stack "89,900円" "89,900円" "84,980円" >}} | {{< wow-stack "down" "74.3%" "none" "±0.0%" "down" "1.1%" >}} |
-| [RTX 5060]({{< ref "gpu/rtx-5060-8gb.md" >}}) | 8GB | 15 | {{< stack "74,900円" "74,900円" "70,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RTX 4090]({{< ref "gpu/rtx-4090-24gb.md" >}}) | 24GB | 12 | {{< stack "599,980円" "559,900円" "539,980円" >}} | {{< wow-stack "none" "±0.0%" "down" "0.9%" "down" "1.8%" >}} |
-| [RTX 4080 SUPER]({{< ref "gpu/rtx-4080-super-16gb.md" >}}) | 16GB | 1 | {{< stack "199,900円" "199,900円" "199,900円" >}} | {{< wow-stack "down" "14.9%" "down" "8.1%" "none" "±0.0%" >}} |
-| [RTX 4080]({{< ref "gpu/rtx-4080-16gb.md" >}}) | 16GB | 3 | {{< stack "214,900円" "194,900円" "194,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RTX 4070 Ti SUPER]({{< ref "gpu/rtx-4070-ti-super-16gb.md" >}}) | 16GB | 1 | {{< stack "189,900円" "189,900円" "189,900円" >}} | {{< wow-stack "none" "±0.0%" "up" "15.2%" "up" "15.2%" >}} |
-| [RTX 4070 Ti]({{< ref "gpu/rtx-4070-ti-12gb.md" >}}) | 12GB | 47 | {{< stack "179,980円" "121,900円" "105,282円" >}} | {{< wow-stack "up" "33.4%" "none" "±0.0%" "up" "0.3%" >}} |
-| [RTX 4070 SUPER]({{< ref "gpu/rtx-4070-super-12gb.md" >}}) | 12GB | 18 | {{< stack "130,901円" "123,900円" "114,980円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RTX 4070]({{< ref "gpu/rtx-4070-12gb.md" >}}) | 12GB | 82 | {{< stack "162,800円" "106,890円" "91,784円" >}} | {{< wow-stack "none" "±0.0%" "up" "1.8%" "down" "10.0%" >}} |
-| [RTX 4060 Ti]({{< ref "gpu/rtx-4060-ti-16gb.md" >}}) | 16GB | 1 | {{< stack "114,900円" "114,900円" "114,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RTX 4060 Ti]({{< ref "gpu/rtx-4060-ti-8gb.md" >}}) | 8GB | 74 | {{< stack "109,900円" "64,900円" "59,980円" >}} | {{< wow-stack "down" "68.6%" "none" "±0.0%" "up" "15.6%" >}} |
-| [RTX 4060]({{< ref "gpu/rtx-4060-8gb.md" >}}) | 8GB | 85 | {{< stack "61,900円" "58,900円" "54,980円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "down" "3.4%" >}} |
-| [RTX 3080 Ti]({{< ref "gpu/rtx-3080-ti-12gb.md" >}}) | 12GB | 8 | {{< stack "90,900円" "85,900円" "81,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "up" "20.6%" >}} |
-| [RTX 3080]({{< ref "gpu/rtx-3080-12gb.md" >}}) | 12GB | 4 | {{< stack "88,900円" "73,400円" "62,900円" >}} | {{< wow-stack "none" "±0.0%" "up" "16.7%" "none" "±0.0%" >}} |
-| [RTX 3080]({{< ref "gpu/rtx-3080-10gb.md" >}}) | 10GB | 33 | {{< stack "71,984円" "64,900円" "58,032円" >}} | {{< wow-stack "down" "10.0%" "none" "±0.0%" "down" "3.1%" >}} |
-| [RTX 3070 Ti]({{< ref "gpu/rtx-3070-ti-8gb.md" >}}) | 8GB | 44 | {{< stack "58,900円" "52,900円" "49,800円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RTX 3070]({{< ref "gpu/rtx-3070-8gb.md" >}}) | 8GB | 158 | {{< stack "52,900円" "47,900円" "44,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RTX 3060 Ti]({{< ref "gpu/rtx-3060-ti-8gb.md" >}}) | 8GB | 197 | {{< stack "47,900円" "42,900円" "39,980円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "up" "2.6%" >}} |
-| [RTX 3060]({{< ref "gpu/rtx-3060-12gb.md" >}}) | 12GB | 6 | {{< stack "54,901円" "54,900円" "49,980円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "up" "0.2%" >}} |
-| [RTX 3060]({{< ref "gpu/rtx-3060-8gb.md" >}}) | 8GB | 1 | {{< stack "47,682円" "47,682円" "47,682円" >}} | {{< wow-stack "down" "10.0%" "down" "10.0%" "down" "10.0%" >}} |
-| [RTX 3050]({{< ref "gpu/rtx-3050-8gb.md" >}}) | 8GB | 26 | {{< stack "34,900円" "33,900円" "27,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RTX 3050]({{< ref "gpu/rtx-3050-6gb.md" >}}) | 6GB | 30 | {{< stack "33,900円" "32,900円" "28,782円" >}} | {{< wow-stack "down" "90.3%" "none" "±0.0%" "up" "6.6%" >}} |
-| [RTX 2080 Ti]({{< ref "gpu/rtx-2080-ti-11gb.md" >}}) | 11GB | 11 | {{< stack "46,900円" "46,900円" "45,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RTX 2080 SUPER]({{< ref "gpu/rtx-2080-super-8gb.md" >}}) | 8GB | 32 | {{< stack "46,900円" "43,900円" "43,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RTX 2080]({{< ref "gpu/rtx-2080-8gb.md" >}}) | 8GB | 15 | {{< stack "33,900円" "32,900円" "30,582円" >}} | {{< wow-stack "down" "0.2%" "none" "±0.0%" "down" "7.0%" >}} |
-| [RTX 2070 SUPER]({{< ref "gpu/rtx-2070-super-8gb.md" >}}) | 8GB | 98 | {{< stack "32,901円" "31,900円" "27,000円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RTX 2070]({{< ref "gpu/rtx-2070-8gb.md" >}}) | 8GB | 23 | {{< stack "31,900円" "29,900円" "25,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RTX 2060 SUPER]({{< ref "gpu/rtx-2060-super-8gb.md" >}}) | 8GB | 5 | {{< stack "26,900円" "26,900円" "26,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "up" "9.9%" >}} |
-| [RTX 2060]({{< ref "gpu/rtx-2060-6gb.md" >}}) | 6GB | 34 | {{< stack "26,900円" "25,400円" "22,900円" >}} | {{< wow-stack "none" "±0.0%" "up" "2.0%" "none" "±0.0%" >}} |
-| [RX 9070 XT]({{< ref "gpu/rx-9070-xt-16gb.md" >}}) | 16GB | 6 | {{< stack "149,800円" "129,900円" "129,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "up" "8.3%" >}} |
-| [RX 9070]({{< ref "gpu/rx-9070-16gb.md" >}}) | 16GB | 1 | {{< stack "109,901円" "109,901円" "109,901円" >}} | {{< wow-stack "none" "±0.0%" "up" "4.8%" "up" "10.0%" >}} |
-| [RX 9060 XT]({{< ref "gpu/rx-9060-xt-16gb.md" >}}) | 16GB | 9 | {{< stack "85,900円" "80,900円" "76,483円" >}} | {{< wow-stack "down" "4.5%" "down" "4.7%" "down" "4.3%" >}} |
-| [RX 7800 XT]({{< ref "gpu/rx-7800-xt-16gb.md" >}}) | 16GB | 11 | {{< stack "93,300円" "85,900円" "85,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "up" "4.9%" >}} |
-| [RX 7700 XT]({{< ref "gpu/rx-7700-xt-12gb.md" >}}) | 12GB | 1 | {{< stack "72,900円" "72,900円" "72,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RX 7600]({{< ref "gpu/rx-7600-8gb.md" >}}) | 8GB | 17 | {{< stack "45,900円" "42,900円" "40,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RX 6700 XT]({{< ref "gpu/rx-6700-xt-12gb.md" >}}) | 12GB | 1 | {{< stack "43,901円" "43,901円" "43,901円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RX 6600 XT]({{< ref "gpu/rx-6600-xt-8gb.md" >}}) | 8GB | 1 | {{< stack "35,000円" "35,000円" "35,000円" >}} | {{< wow-stack "none" "±0.0%" "up" "6.4%" "up" "9.4%" >}} |
-| [RX 6600]({{< ref "gpu/rx-6600-8gb.md" >}}) | 8GB | 2 | {{< stack "31,032円" "30,966円" "30,900円" >}} | {{< wow-stack "down" "10.0%" "down" "5.3%" "none" "±0.0%" >}} |
-| [RX 6500 XT]({{< ref "gpu/rx-6500-xt-4gb.md" >}}) | 4GB | 2 | {{< stack "14,382円" "14,382円" "14,382円" >}} | {{< wow-stack "down" "10.0%" "down" "10.0%" "up" "31.9%" >}} |
-| [RX 5700 XT]({{< ref "gpu/rx-5700-xt-8gb.md" >}}) | 8GB | 2 | {{< stack "26,900円" "26,900円" "26,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RX 5700]({{< ref "gpu/rx-5700-8gb.md" >}}) | 8GB | 3 | {{< stack "27,900円" "27,900円" "27,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
-| [RX 5600 XT]({{< ref "gpu/rx-5600-xt-6gb.md" >}}) | 6GB | 1 | {{< stack "18,900円" "18,900円" "18,900円" >}} | {{< wow-stack "none" "±0.0%" "none" "±0.0%" "none" "±0.0%" >}} |
+| [RTX 5080]({{< ref "gpu/rtx-5080-16gb.md" >}}) | 16GB | 7 | {{< stack "299,981円" "279,900円" "279,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 5070 Ti]({{< ref "gpu/rtx-5070-ti-16gb.md" >}}) | 16GB | 3 | {{< stack "239,800円" "219,901円" "199,980円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 5070]({{< ref "gpu/rtx-5070-12gb.md" >}}) | 12GB | 29 | {{< stack "144,980円" "134,900円" "128,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 5060 Ti]({{< ref "gpu/rtx-5060-ti-16gb.md" >}}) | 16GB | 1 | {{< stack "124,900円" "124,900円" "124,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 5060 Ti]({{< ref "gpu/rtx-5060-ti-8gb.md" >}}) | 8GB | 22 | {{< stack "89,900円" "89,900円" "84,980円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 5060]({{< ref "gpu/rtx-5060-8gb.md" >}}) | 8GB | 15 | {{< stack "74,900円" "74,900円" "70,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 4090]({{< ref "gpu/rtx-4090-24gb.md" >}}) | 24GB | 12 | {{< stack "599,980円" "559,900円" "539,980円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 4080 SUPER]({{< ref "gpu/rtx-4080-super-16gb.md" >}}) | 16GB | 1 | {{< stack "199,900円" "199,900円" "199,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 4080]({{< ref "gpu/rtx-4080-16gb.md" >}}) | 16GB | 3 | {{< stack "214,900円" "194,900円" "194,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 4070 Ti SUPER]({{< ref "gpu/rtx-4070-ti-super-16gb.md" >}}) | 16GB | 1 | {{< stack "189,900円" "189,900円" "189,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 4070 Ti]({{< ref "gpu/rtx-4070-ti-12gb.md" >}}) | 12GB | 47 | {{< stack "179,980円" "121,900円" "105,282円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 4070 SUPER]({{< ref "gpu/rtx-4070-super-12gb.md" >}}) | 12GB | 18 | {{< stack "130,901円" "123,900円" "114,980円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 4070]({{< ref "gpu/rtx-4070-12gb.md" >}}) | 12GB | 82 | {{< stack "162,800円" "106,890円" "91,784円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 4060 Ti]({{< ref "gpu/rtx-4060-ti-16gb.md" >}}) | 16GB | 1 | {{< stack "114,900円" "114,900円" "114,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 4060 Ti]({{< ref "gpu/rtx-4060-ti-8gb.md" >}}) | 8GB | 74 | {{< stack "109,900円" "64,900円" "59,980円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 4060]({{< ref "gpu/rtx-4060-8gb.md" >}}) | 8GB | 85 | {{< stack "61,900円" "58,900円" "54,980円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 3080 Ti]({{< ref "gpu/rtx-3080-ti-12gb.md" >}}) | 12GB | 8 | {{< stack "90,900円" "85,900円" "81,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 3080]({{< ref "gpu/rtx-3080-12gb.md" >}}) | 12GB | 4 | {{< stack "88,900円" "73,400円" "62,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 3080]({{< ref "gpu/rtx-3080-10gb.md" >}}) | 10GB | 33 | {{< stack "71,984円" "64,900円" "58,032円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 3070 Ti]({{< ref "gpu/rtx-3070-ti-8gb.md" >}}) | 8GB | 44 | {{< stack "58,900円" "52,900円" "49,800円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 3070]({{< ref "gpu/rtx-3070-8gb.md" >}}) | 8GB | 158 | {{< stack "52,900円" "47,900円" "44,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 3060 Ti]({{< ref "gpu/rtx-3060-ti-8gb.md" >}}) | 8GB | 197 | {{< stack "47,900円" "42,900円" "39,980円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 3060]({{< ref "gpu/rtx-3060-12gb.md" >}}) | 12GB | 6 | {{< stack "54,901円" "54,900円" "49,980円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 3060]({{< ref "gpu/rtx-3060-8gb.md" >}}) | 8GB | 1 | {{< stack "47,682円" "47,682円" "47,682円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 3050]({{< ref "gpu/rtx-3050-8gb.md" >}}) | 8GB | 26 | {{< stack "34,900円" "33,900円" "27,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 3050]({{< ref "gpu/rtx-3050-6gb.md" >}}) | 6GB | 30 | {{< stack "33,900円" "32,900円" "28,782円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 2080 Ti]({{< ref "gpu/rtx-2080-ti-11gb.md" >}}) | 11GB | 11 | {{< stack "46,900円" "46,900円" "45,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 2080 SUPER]({{< ref "gpu/rtx-2080-super-8gb.md" >}}) | 8GB | 32 | {{< stack "46,900円" "43,900円" "43,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 2080]({{< ref "gpu/rtx-2080-8gb.md" >}}) | 8GB | 15 | {{< stack "33,900円" "32,900円" "30,582円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 2070 SUPER]({{< ref "gpu/rtx-2070-super-8gb.md" >}}) | 8GB | 98 | {{< stack "32,901円" "31,900円" "27,000円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 2070]({{< ref "gpu/rtx-2070-8gb.md" >}}) | 8GB | 23 | {{< stack "31,900円" "29,900円" "25,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 2060 SUPER]({{< ref "gpu/rtx-2060-super-8gb.md" >}}) | 8GB | 5 | {{< stack "26,900円" "26,900円" "26,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RTX 2060]({{< ref "gpu/rtx-2060-6gb.md" >}}) | 6GB | 34 | {{< stack "26,900円" "25,400円" "22,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RX 9070 XT]({{< ref "gpu/rx-9070-xt-16gb.md" >}}) | 16GB | 6 | {{< stack "149,800円" "129,900円" "129,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RX 9070]({{< ref "gpu/rx-9070-16gb.md" >}}) | 16GB | 1 | {{< stack "109,901円" "109,901円" "109,901円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RX 9060 XT]({{< ref "gpu/rx-9060-xt-16gb.md" >}}) | 16GB | 9 | {{< stack "85,900円" "80,900円" "76,483円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RX 7800 XT]({{< ref "gpu/rx-7800-xt-16gb.md" >}}) | 16GB | 11 | {{< stack "93,300円" "85,900円" "85,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RX 7700 XT]({{< ref "gpu/rx-7700-xt-12gb.md" >}}) | 12GB | 1 | {{< stack "72,900円" "72,900円" "72,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RX 7600]({{< ref "gpu/rx-7600-8gb.md" >}}) | 8GB | 17 | {{< stack "45,900円" "42,900円" "40,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RX 6700 XT]({{< ref "gpu/rx-6700-xt-12gb.md" >}}) | 12GB | 1 | {{< stack "43,901円" "43,901円" "43,901円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RX 6600 XT]({{< ref "gpu/rx-6600-xt-8gb.md" >}}) | 8GB | 1 | {{< stack "35,000円" "35,000円" "35,000円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RX 6600]({{< ref "gpu/rx-6600-8gb.md" >}}) | 8GB | 2 | {{< stack "31,032円" "30,966円" "30,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RX 6500 XT]({{< ref "gpu/rx-6500-xt-4gb.md" >}}) | 4GB | 2 | {{< stack "14,382円" "14,382円" "14,382円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RX 5700 XT]({{< ref "gpu/rx-5700-xt-8gb.md" >}}) | 8GB | 2 | {{< stack "26,900円" "26,900円" "26,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RX 5700]({{< ref "gpu/rx-5700-8gb.md" >}}) | 8GB | 3 | {{< stack "27,900円" "27,900円" "27,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
+| [RX 5600 XT]({{< ref "gpu/rx-5600-xt-6gb.md" >}}) | 6GB | 1 | {{< stack "18,900円" "18,900円" "18,900円" >}} | {{< wow-stack "none" "-" "none" "-" "none" "-" >}} |
 
 保証期間はドスパラ3ヶ月、パソコン工房1ヶ月です。最安値の店舗はモデルページで確認できます。

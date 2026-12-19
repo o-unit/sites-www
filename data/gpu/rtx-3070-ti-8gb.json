@@ -2,12 +2,6 @@
   "model": "RTX 3070 Ti 8GB",
   "weekly": [
     {
-      "date": "2026-12-17",
-      "median": 52900,
-      "min": 49800,
-      "count": 45
-    },
-    {
       "date": "2026-12-19",
       "median": 52900,
       "min": 49800,
