@@ -1,18 +1,19 @@
-"""ソフマップ中古アダプタ (骨格・MVPでは後回し)。
+"""ソフマップ中古専門ヤフー店アダプタ。
 
-試行集計 (2026-12-17) で確認した構造:
-  - リコレ！ (used.sofmap.com) は2026-11-02からシステムメンテナンス中
-  - 同じ在庫がソフマップ・ドットコム中古コーナーで売られている
-    https://www.sofmap.com/product_list_sp.aspx?product_type=USED&gid=001030060010
-  - 対象在庫は72点と薄く、単独では中央値が安定しない
-  - 短時間に検索を繰り返すと403のアクセス制限が出た (2回)。低頻度+キャッシュ前提、
-    403が出たらその週はスキップする
-  - 1カードに複数個体が束ねられ、一覧価格は最安値+「〜」表示
+公式サイト (リコレ！は2026-11-02からメンテナンス中、ソフマップ・ドットコム
+中古コーナーは403が出やすい) ではなく、Yahoo!ショッピング店
+(seller_id=u-sofmap) を商品検索APIで取得する。じゃんぱらと共通実装。
+保証は到着から1ヶ月 (店舗ガイドで確認)。
 """
+from __future__ import annotations
+
+from adapters import janpara as _yahoo
+
 SHOP = "sofmap"
-CATEGORY_URL = "https://www.sofmap.com/product_list_sp.aspx?product_type=USED&gid=001030060010"
-REQUEST_INTERVAL_SEC = 10
+SELLER_ID = "u-sofmap"
+STORE_URL = "https://store.shopping.yahoo.co.jp/u-sofmap/"
 
 
 def fetch_listings() -> list[dict]:
-    raise NotImplementedError("TODO: リコレ！再開後に実装を検討する")
+    return _yahoo.fetch_listings(seller_id=SELLER_ID, shop=SHOP,
+                                 query="グラフィックカード")

@@ -42,7 +42,7 @@ HERE = Path(__file__).resolve().parent
 
 SHOPS = {
     "dospara": {"name": "ドスパラ中古", "warranty": "3ヶ月"},
-    "sofmap": {"name": "ソフマップ中古", "warranty": "明記なし"},
+    "sofmap": {"name": "ソフマップ中古専門ヤフー店", "warranty": "1ヶ月"},
     "pc-koubou": {"name": "パソコン工房中古", "warranty": "1ヶ月"},
     "janpara": {"name": "じゃんぱらYahoo!ショッピング店", "warranty": "1週間"},
     "all": {"name": "全店合計", "warranty": "-"},
@@ -311,7 +311,7 @@ YAHOO_CREDIT = ('\n[Web Services by Yahoo! JAPAN]'
 
 
 def yahoo_credit(aggregates: list[Aggregate]) -> str:
-    return YAHOO_CREDIT if any(a.shop == "janpara" for a in aggregates) else ""
+    return YAHOO_CREDIT if any(a.shop in ("janpara", "sofmap") for a in aggregates) else ""
 
 
 def render_index(aggregates: list[Aggregate], models: list[Model],
@@ -496,11 +496,12 @@ def run_probe(shop: str, model_query: str) -> int:
         logging.error("モデルが見つからない: %s (slug例: rtx-4070-12gb)",
                       model_query)
         return 2
-    if shop in ("pc-koubou", "janpara"):
+    if shop in ("pc-koubou", "janpara", "sofmap"):
         # パソコン工房は全件スクロール取得のため、全モデル分を取得して
         # 合計とモデル別件数を表示し、指定モデルの詳細も出す。何も書かない
-        from adapters import janpara, pc_koubou
-        adapter = pc_koubou if shop == "pc-koubou" else janpara
+        from adapters import janpara, pc_koubou, sofmap
+        adapter = {"pc-koubou": pc_koubou, "janpara": janpara,
+                   "sofmap": sofmap}[shop]
         listings = adapter.fetch_listings()
         counts: dict[str, int] = defaultdict(int)
         for item in listings:
@@ -516,7 +517,8 @@ def run_probe(shop: str, model_query: str) -> int:
         print(format_probe(model, SHOPS[shop]["name"], mine,
                            getattr(adapter, "CATEGORY_URLS", [""])[0]
                            if shop == "pc-koubou" else
-                           "https://store.shopping.yahoo.co.jp/janpara/"))
+                           getattr(adapter, "STORE_URL",
+                                   "https://store.shopping.yahoo.co.jp/janpara/")))
         return 0 if listings else 1
     from adapters import dospara
     url = dospara.build_url(model.chip, model.vram_gb)
@@ -608,14 +610,14 @@ def collect(args) -> list[Aggregate]:
     if args.fixture:
         return aggregates_from_fixture(Path(args.fixture), models)
     # 実運用: 店舗アダプタから掲載を集める (adapters/ 参照)
-    from adapters import dospara, janpara, pc_koubou  # , sofmap
+    from adapters import dospara, janpara, pc_koubou, sofmap
     adapters = {"dospara": dospara, "pc-koubou": pc_koubou,
-                "janpara": janpara}
+                "janpara": janpara, "sofmap": sofmap}
     listings: list[dict] = []
     for shop in args.shops.split(","):
         shop = shop.strip()
         if shop not in adapters:
-            raise SystemExit(f"未知の店舗: {shop} (dospara, pc-koubou, janpara のいずれか)")
+            raise SystemExit(f"未知の店舗: {shop} (dospara, pc-koubou, janpara, sofmap のいずれか)")
         listings.extend(adapters[shop].fetch_listings())
     return aggregate_listings(listings, models)
 
@@ -623,7 +625,7 @@ def collect(args) -> list[Aggregate]:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--repo", help="sites-www のクローン先 (--probe 時は不要)")
-    p.add_argument("--probe", choices=["dospara", "pc-koubou", "janpara"],
+    p.add_argument("--probe", choices=["dospara", "pc-koubou", "janpara", "sofmap"],
                    help="実地取得テスト: 指定店舗の1モデル分だけ取得して要約を表示する")
     p.add_argument("--model", default="rtx-4070-12gb",
                    help="--probe の対象モデル slug (既定: rtx-4070-12gb)")
@@ -632,7 +634,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="生成済みmdから history.csv を復元する (取得なし)")
     p.add_argument("--render-only", action="store_true",
                    help="取得せず history.csv の最新週からmdだけ再生成する")
-    p.add_argument("--shops", default="dospara,pc-koubou,janpara",
+    p.add_argument("--shops", default="dospara,pc-koubou,janpara,sofmap",
                    help="取得する店舗 (カンマ区切り。例: dospara のみ)")
     p.add_argument("--date", help="集計日 YYYY-MM-DD (既定: 今日 JST)")
     p.add_argument("--dry-run", action="store_true",

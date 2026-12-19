@@ -72,34 +72,35 @@ def parse_description(description: str) -> dict:
             "vram_gb": vram, "rank": field("ランク")}
 
 
-def listing_from_item(item: dict) -> dict | None:
+def listing_from_item(item: dict, shop: str = SHOP) -> dict | None:
     name = item.get("name", "")
     description = item.get("description", "")
     text = f"{name}\n{description}"
     if any(w in text for w in NG_WORDS):
-        logging.info("じゃんぱら: 不良/ジャンクとして除外 %s", name[:60])
+        logging.info("Yahoo店: 不良/ジャンクとして除外 %s", name[:60])
         return None
     info = parse_description(description)
     if info["category"] and "ビデオボード" not in info["category"]:
         return None
     chip = normalize_chip(info["chip_text"] or "") or normalize_chip(name)
     if chip is None:
-        logging.info("じゃんぱら: 対象外/チップ不明のため除外 %s", name[:60])
+        logging.info("Yahoo店: 対象外/チップ不明のため除外 %s", name[:60])
         return None
     vram = info["vram_gb"]
     if vram is None:
         m = re.search(r"(?<![0-9])(\d{1,2})\s*GB?(?![0-9A-Za-z])", name, re.I)
         vram = int(m.group(1)) if m else None
     if vram is None:
-        logging.warning("じゃんぱら: VRAM不明のため除外 %s", name[:60])
+        logging.warning("Yahoo店: VRAM不明のため除外 %s", name[:60])
         return None
-    return {"shop": SHOP, "chip": chip, "vram_gb": vram,
+    return {"shop": shop, "chip": chip, "vram_gb": vram,
             "price": int(item["price"]), "rank": info["rank"] or "",
             "url": item.get("url", ""), "name": name}
 
 
-def fetch_page(start: int, cid: str) -> dict:
-    params = {"appid": cid, "seller_id": SELLER_ID, "query": QUERY,
+def fetch_page(start: int, cid: str, seller_id: str = SELLER_ID,
+               query: str = "ビデオボード") -> dict:
+    params = {"appid": cid, "seller_id": seller_id, "query": query,
               "results": RESULTS, "start": start, "in_stock": "true",
               "condition": "used"}
     url = ENDPOINT + "?" + urllib.parse.urlencode(params)
@@ -107,25 +108,26 @@ def fetch_page(start: int, cid: str) -> dict:
         return json.loads(res.read().decode("utf-8"))
 
 
-def fetch_listings() -> list[dict]:
+def fetch_listings(seller_id: str = SELLER_ID, shop: str = SHOP,
+                   query: str = "ビデオボード") -> list[dict]:
     cid = client_id()
     listings: list[dict] = []
     seen: set[str] = set()
     start = 1
     while start <= MAX_START:
-        data = fetch_page(start, cid)
+        data = fetch_page(start, cid, seller_id, query)
         hits = data.get("hits", [])
         for item in hits:
             code = item.get("code", "")
             if code in seen:
                 continue
             seen.add(code)
-            listing = listing_from_item(item)
+            listing = listing_from_item(item, shop)
             if listing:
                 listings.append(listing)
         total = int(data.get("totalResultsAvailable", 0))
-        logging.info("じゃんぱらYahoo: start %d 取得 %d件 / 全%d件 (累計対象 %d件)",
-                     start, len(hits), total, len(listings))
+        logging.info("%s Yahoo: start %d 取得 %d件 / 全%d件 (累計対象 %d件)",
+                     shop, start, len(hits), total, len(listings))
         start += len(hits)
         if not hits or start > total:
             break
