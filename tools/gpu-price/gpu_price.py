@@ -44,6 +44,7 @@ SHOPS = {
     "dospara": {"name": "ドスパラ中古", "warranty": "3ヶ月"},
     "sofmap": {"name": "ソフマップ中古", "warranty": "明記なし"},
     "pc-koubou": {"name": "パソコン工房中古", "warranty": "1ヶ月"},
+    "janpara": {"name": "じゃんぱらYahoo!ショッピング店", "warranty": "1週間"},
     "all": {"name": "全店合計", "warranty": "-"},
 }
 
@@ -288,7 +289,7 @@ def wow_stack(a: Aggregate) -> str:
 def shops_present(aggregates: list[Aggregate]) -> list[str]:
     """実際に集計した店舗 (allを除く) を表示順で返す。"""
     present = {a.shop for a in aggregates if a.shop != "all" and a.count > 0}
-    return [shop for shop in ("dospara", "sofmap", "pc-koubou") if shop in present]
+    return [shop for shop in ("dospara", "sofmap", "pc-koubou", "janpara") if shop in present]
 
 
 def shop_names(aggregates: list[Aggregate]) -> str:
@@ -304,6 +305,13 @@ def warranty_text(aggregates: list[Aggregate]) -> str:
         parts.append(f"{name}は確認範囲で明記なし" if warranty == "明記なし"
                      else f"{name}{warranty}")
     return "、".join(parts) or "店舗により異なります"
+
+YAHOO_CREDIT = ('\n[Web Services by Yahoo! JAPAN]'
+                '(https://developer.yahoo.co.jp/sitemap/)\n')
+
+
+def yahoo_credit(aggregates: list[Aggregate]) -> str:
+    return YAHOO_CREDIT if any(a.shop == "janpara" for a in aggregates) else ""
 
 
 def render_index(aggregates: list[Aggregate], models: list[Model],
@@ -331,7 +339,7 @@ def render_index(aggregates: list[Aggregate], models: list[Model],
                    f"| {a.model.vram_gb}GB | {a.count} | {prices} "
                    f"| {wow_stack(a)} |")
     out.append(f"\n保証期間は{warranty_text(aggregates)}です。最安値の店舗はモデルページで確認できます。")
-    return "\n".join(out) + "\n"
+    return "\n".join(out) + "\n" + yahoo_credit(aggregates)
 
 
 def render_model_page(model: Model, aggregates: list[Aggregate],
@@ -346,7 +354,7 @@ def render_model_page(model: Model, aggregates: list[Aggregate],
     out.append(f"\n## 現在の相場（{day.year}年{day.month}月{day.day}日）\n")
     out.append("| 店舗 | 件数 | 最安値 | 中央値 | 保証 |")
     out.append("|---|---:|---:|---:|---|")
-    for shop in ["dospara", "sofmap", "pc-koubou", "all"]:
+    for shop in ["dospara", "sofmap", "pc-koubou", "janpara", "all"]:
         a = mine.get(shop)
         if a is None:
             continue
@@ -370,7 +378,7 @@ def render_model_page(model: Model, aggregates: list[Aggregate],
                 return yen(int(v)) if v else "-"
             out.append(f"| {r['week']} | {r['count']} | {cell(r['min_price'])} "
                        f"| {cell(r['median_price'])} | {cell(r['max_price'])} |")
-    return "\n".join(out) + "\n"
+    return "\n".join(out) + "\n" + yahoo_credit(aggregates)
 
 
 def render_report(aggregates: list[Aggregate], models: list[Model],
@@ -404,7 +412,7 @@ def render_report(aggregates: list[Aggregate], models: list[Model],
                        f"| {yen(a.median_price)} | {wow_cell(a.wow)} | {a.count} |")
     out.append("\n## 調査条件\n")
     out.append(f"在庫あり、ジャンク・訳あり除外、税込価格。保証期間は{warranty_text(aggregates)}です。")
-    return "\n".join(out) + "\n"
+    return "\n".join(out) + "\n" + yahoo_credit(aggregates)
 
 
 def chart_data(model: Model, history: list[dict]) -> dict:
@@ -488,15 +496,16 @@ def run_probe(shop: str, model_query: str) -> int:
         logging.error("モデルが見つからない: %s (slug例: rtx-4070-12gb)",
                       model_query)
         return 2
-    if shop == "pc-koubou":
+    if shop in ("pc-koubou", "janpara"):
         # パソコン工房は全件スクロール取得のため、全モデル分を取得して
         # 合計とモデル別件数を表示し、指定モデルの詳細も出す。何も書かない
-        from adapters import pc_koubou
-        listings = pc_koubou.fetch_listings()
+        from adapters import janpara, pc_koubou
+        adapter = pc_koubou if shop == "pc-koubou" else janpara
+        listings = adapter.fetch_listings()
         counts: dict[str, int] = defaultdict(int)
         for item in listings:
             counts[f"{item['chip']} {item['vram_gb']}GB"] += 1
-        print(f"パソコン工房中古 / 対象モデル合計: {len(listings)}件 "
+        print(f"{SHOPS[shop]['name']} / 対象モデル合計: {len(listings)}件 "
               f"({len(counts)}モデル)")
         for label, count in sorted(counts.items(), key=lambda kv: -kv[1]):
             print(f"  {label}: {count}件")
@@ -504,8 +513,10 @@ def run_probe(shop: str, model_query: str) -> int:
                 if item["chip"] == model.chip
                 and int(item["vram_gb"]) == model.vram_gb]
         print()
-        print(format_probe(model, SHOPS["pc-koubou"]["name"], mine,
-                           pc_koubou.CATEGORY_URLS[0]))
+        print(format_probe(model, SHOPS[shop]["name"], mine,
+                           getattr(adapter, "CATEGORY_URLS", [""])[0]
+                           if shop == "pc-koubou" else
+                           "https://store.shopping.yahoo.co.jp/janpara/"))
         return 0 if listings else 1
     from adapters import dospara
     url = dospara.build_url(model.chip, model.vram_gb)
@@ -597,13 +608,14 @@ def collect(args) -> list[Aggregate]:
     if args.fixture:
         return aggregates_from_fixture(Path(args.fixture), models)
     # 実運用: 店舗アダプタから掲載を集める (adapters/ 参照)
-    from adapters import dospara, pc_koubou  # , sofmap  # MVPは2店舗
-    adapters = {"dospara": dospara, "pc-koubou": pc_koubou}
+    from adapters import dospara, janpara, pc_koubou  # , sofmap
+    adapters = {"dospara": dospara, "pc-koubou": pc_koubou,
+                "janpara": janpara}
     listings: list[dict] = []
     for shop in args.shops.split(","):
         shop = shop.strip()
         if shop not in adapters:
-            raise SystemExit(f"未知の店舗: {shop} (dospara, pc-koubou のいずれか)")
+            raise SystemExit(f"未知の店舗: {shop} (dospara, pc-koubou, janpara のいずれか)")
         listings.extend(adapters[shop].fetch_listings())
     return aggregate_listings(listings, models)
 
@@ -611,7 +623,7 @@ def collect(args) -> list[Aggregate]:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--repo", help="sites-www のクローン先 (--probe 時は不要)")
-    p.add_argument("--probe", choices=["dospara", "pc-koubou"],
+    p.add_argument("--probe", choices=["dospara", "pc-koubou", "janpara"],
                    help="実地取得テスト: 指定店舗の1モデル分だけ取得して要約を表示する")
     p.add_argument("--model", default="rtx-4070-12gb",
                    help="--probe の対象モデル slug (既定: rtx-4070-12gb)")
@@ -620,7 +632,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="生成済みmdから history.csv を復元する (取得なし)")
     p.add_argument("--render-only", action="store_true",
                    help="取得せず history.csv の最新週からmdだけ再生成する")
-    p.add_argument("--shops", default="dospara,pc-koubou",
+    p.add_argument("--shops", default="dospara,pc-koubou,janpara",
                    help="取得する店舗 (カンマ区切り。例: dospara のみ)")
     p.add_argument("--date", help="集計日 YYYY-MM-DD (既定: 今日 JST)")
     p.add_argument("--dry-run", action="store_true",
