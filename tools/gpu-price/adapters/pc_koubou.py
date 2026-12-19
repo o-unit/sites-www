@@ -141,6 +141,43 @@ def _listing_from_card(product_id: str, text: str,
     }
 
 
+def listing_with_detail_vram(product_id: str, card_text: str, detail_text: str,
+                             by_chip: dict[str, list[dict]] | None = None
+                             ) -> dict | None:
+    """VRAM不明カードを個別ページで確定する。
+
+    価格とチップはカード側の値をそのまま使い、詳細ページからはVRAM容量
+    だけを取る。詳細ページ全文をカードテキストに連結して再パースすると、
+    価格がページ末尾の関連商品等の価格 (price_matches[-1]) に化けるため
+    (2026-12-17公開分で3モデル最高値が349,980円になった原因)。
+    """
+    if by_chip is None:
+        by_chip = _models_by_chip()
+    chip = normalize_chip(card_text)
+    if chip is None:
+        return None
+    candidates = by_chip.get(chip) or []
+    valid_vrams = {c["vram_gb"] for c in candidates}
+    # カード側で決まらない場合のみ詳細ページを見る。詳細ページでは
+    # スペック表記が先に現れる想定で、最初に一致した有効容量を採用する
+    found = [int(v) for v in _VRAM_RE.findall(detail_text)
+             if int(v) in valid_vrams]
+    if not found:
+        return None
+    price_matches = re.findall(r"([\d,]{4,})\s*円", card_text)
+    if not price_matches:
+        return None
+    rank_m = re.search(r"商品ランク[:：]\s*([A-E])", card_text)
+    return {
+        "chip": chip, "vram_gb": found[0], "shop": SHOP,
+        "price": int(price_matches[-1].replace(",", "")),
+        "url": f"https://www.pc-koubou.jp/products/detail.php?product_id={product_id}",
+        "rank": rank_m.group(1) if rank_m else None,
+        "shop_item_id": product_id,
+        "warranty_none": "保証なし" in card_text,
+    }
+
+
 def parse_cards(page_html: str) -> list[dict]:
     """描画後HTMLから掲載を取り出す (Playwrightなしの確認用)。"""
     by_chip = _models_by_chip()
@@ -233,7 +270,7 @@ def fetch_listings() -> list[dict]:
                 logging.warning("パソコン工房: 個別ページ確認失敗 id=%s (%s)",
                                 pid, e)
                 continue
-            listing = listing_from_card(pid, f"{text} {detail_text}", by_chip)
+            listing = listing_with_detail_vram(pid, text, detail_text, by_chip)
             if listing:
                 listings[pid] = listing
                 logging.info("パソコン工房: 個別ページでVRAM確定 id=%s %s %dGB",

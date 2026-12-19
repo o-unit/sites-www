@@ -114,17 +114,21 @@ def aggregate_listings(listings: list[dict], models: list[Model]) -> list[Aggreg
     全店合計 (shop="all") は個体価格から厳密な中央値を計算する。
     """
     by_key = {(m.chip, m.vram_gb): m for m in models}
-    buckets: dict[tuple[Model, str], list[int]] = defaultdict(list)
+    known = []
     unknown = 0
     for item in listings:
         model = by_key.get((item["chip"], int(item["vram_gb"])))
         if model is None:
             unknown += 1
             continue
-        buckets[(model, item["shop"])].append(int(item["price"]))
-        buckets[(model, "all")].append(int(item["price"]))
+        known.append((model, item))
     if unknown:
         logging.warning("対象外モデルとして除外: %d件", unknown)
+    buckets: dict[tuple[Model, str], list[int]] = defaultdict(list)
+    for model, item in known:
+        price = int(item["price"])
+        buckets[(model, item["shop"])].append(price)
+        buckets[(model, "all")].append(price)
     return [Aggregate(model=m, shop=s, count=len(p), min_price=min(p),
                       median_price=median_int(p), max_price=max(p))
             for (m, s), p in buckets.items()]
@@ -335,8 +339,11 @@ def render_model_page(model: Model, aggregates: list[Aggregate],
         if int(r["count"]) == 0:
             out.append(f"| {r['week']} | 0 | - | - | - |")
         else:
-            out.append(f"| {r['week']} | {r['count']} | {yen(int(r['min_price']))} "
-                       f"| {yen(int(r['median_price']))} | {yen(int(r['max_price']))} |")
+            # 欠測として空欄にした価格 (例: 誤った最高値を消した場合) は「-」表示
+            def cell(v: str) -> str:
+                return yen(int(v)) if v else "-"
+            out.append(f"| {r['week']} | {r['count']} | {cell(r['min_price'])} "
+                       f"| {cell(r['median_price'])} | {cell(r['max_price'])} |")
     return "\n".join(out) + "\n"
 
 

@@ -1,4 +1,17 @@
 # 自宅サーバの、普段 sites-www に push しているユーザの crontab に入れる想定。
 # 毎週月曜 9:00 に集計 -> md生成 -> コミット -> push (Cloudflare Pagesがデプロイ)
-# パスは実際のクローン先に合わせて書き換えること。
-0 9 * * 1 cd /home/USER/sites-www && /usr/bin/python3 tools/gpu-price/gpu_price.py --repo /home/USER/sites-www --commit --push >> /home/USER/gpu-price.log 2>&1
+#
+# 注意:
+# - パソコン工房取得に Playwright が要るので、システムの python3 ではなく
+#   uv の隔離環境で実行する (tools/gpu-price/pyproject.toml 参照)。
+# - cron は PATH が最小限なので、`which uv` で場所を確認し、下の PATH に
+#   そのディレクトリが入っていない場合は uv をフルパスに書き換えること。
+# - 自動コミット対象は content/gpu・data/gpu・history.csv だけ。
+#   layouts/shortcodes などの変更は先に手動でコミット&pushしておくこと
+#   (未pushの shortcode を使う md だけ push されると Hugo ビルドが落ちる)。
+# - 同じ週の履歴が既にあると二重記録防止で異常終了する。生成後に
+#   push だけ失敗した場合は再実行せず、git push だけ手動でやり直すこと。
+
+PATH=/usr/local/bin:/usr/bin:/bin:/home/tkuge/.local/bin:/home/tkuge/.cargo/bin
+
+0 9 * * 1 cd $HOME/hugo/www && uv run --project tools/gpu-price python tools/gpu-price/gpu_price.py --repo . --commit --push >> $HOME/gpu-price.log 2>&1
